@@ -55,13 +55,18 @@ hands, or poison it so it wounds him instead.
 
 ## Look
 
-Bright funereal dusk: bone/amber sky, a huge pale sun, layered plum arches,
-hanging lanterns and light fog behind a masked King whose crown is made of your
-discarded cards. Cards are filled multi-part illustrations — court-gradient
-bodies, cream motif mass, hatching, rim light — never neon line icons. All art
-is procedural canvas from seeded strokes, no image assets. Crimson is danger
-and his face; mint is health and yours; amber is gold. The duel table owns the
-whole frame; hook, queue countdowns and NEXT/THEN read at 300px thumbnail.
+Original anime duelists, cel-shaded with thick outlines and rim light: the
+King is a platinum-maned royal antagonist in a tilted gold crown, a halo fan
+of your discarded cards behind his head; you are the cyan-maned hero with a
+gold circlet and streaming scarf, card raised. They duel in a saturated arena
+— cyan-to-magenta sky, sunburst, cel clouds, stadium crowd, court banners,
+glowing floor ring, speed lines and confetti. Cards are glossy original
+anime trading cards: burst-ray art windows, a bold spell creature plus a
+chibi court familiar (flame imp, wave sprite, vine imp, coin imp), rarity
+stars, holo shine, and the two face numbers in big corner discs. All art is
+procedural canvas from seeded strokes, no image assets. Crimson is danger
+and his face; mint-cyan is health and yours; gold is gilt. The duel table
+owns the whole frame; hook, queue countdowns and NEXT/THEN read at 300px.
 
 ## Run it
 

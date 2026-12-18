@@ -1,13 +1,13 @@
-// Renderer v2: the duel table owns the whole frame (>=70% main panel). No side
+// Renderer v3 (anime): the duel table owns the whole frame (>=70% main panel). No side
 // inspector/log columns — they are compressed into thin strips and the right
 // rail under the King. Proof labels (hook, queue countdown, NEXT/THEN, PLAN)
 // are sized to read at 300px thumbnail. Every claim label stays pinned.
-import { PAL, text, frame, panel, plate, drawBackground, drawKing, drawCard, drawSigilCard, targetingLine } from './art.js';
+import { PAL, text, frame, panel, plate, drawBackground, drawKing, drawHero, drawCard, drawSigilCard, targetingLine } from './art.js';
 import { REGISTRY, KINGS, COURTS, KEYWORDS, formById, courtOf } from './data.js';
 import { composition, planBest, gradeRun, PLAYER_MAX_HP } from './sim.js';
 
 export const W = 768, H = 480;
-const LOG_COLORS = { bone: PAL.bone, mint: '#7df0d4', crimson: '#ffb3bc', amber: PAL.amber, violet: '#e0b3ff' };
+const LOG_COLORS = { bone: PAL.bone, mint: '#7df0d4', crimson: '#ffc2d4', amber: PAL.amber, violet: '#e0b3ff' };
 
 function wrap(ctx, str, x, y, maxW, size, color, lh = size + 3, weight = 600) {
   const words = str.split(' '); let line = '', yy = y;
@@ -22,7 +22,7 @@ function wrap(ctx, str, x, y, maxW, size, color, lh = size + 3, weight = 600) {
 function button(ctx, zones, x, y, w, h, label, action, data, opts = {}) {
   ctx.save();
   ctx.shadowColor = 'rgba(30,8,18,0.55)'; ctx.shadowBlur = 7; ctx.shadowOffsetY = 3;
-  ctx.fillStyle = opts.hot ? '#c21833' : opts.mint ? '#0d8a6e' : 'rgba(46,26,34,0.95)';
+  ctx.fillStyle = opts.hot ? '#d9043d' : opts.mint ? '#0a9e7e' : 'rgba(36,24,92,0.96)';
   ctx.fillRect(x, y, w, h);
   ctx.restore();
   frame(ctx, x, y, w, h, opts.hot ? '#ffd7dc' : opts.mint ? '#b8fff0' : PAL.amber, 1, 1.8);
@@ -31,7 +31,7 @@ function button(ctx, zones, x, y, w, h, label, action, data, opts = {}) {
 }
 // Giant content-number strip, readable at thumbnail.
 function strip(ctx, y = 466, size = 17) {
-  plate(ctx, 84, y - 13, 600, 26, '#2a1420', PAL.amber);
+  plate(ctx, 84, y - 13, 600, 26, '#1d1446', PAL.amber);
   text(ctx, `${REGISTRY.length} SPELLS  ·  9 KINGS  ·  1 SHARED DECK  ·  6 KEYWORDS  ·  0 ENERGY`,
     W / 2, y + 0.5, size, PAL.amber, 'center', 900, 1.6);
 }
@@ -49,43 +49,44 @@ export function render(ctx, state, zones) {
 }
 
 function renderTitle(ctx, state, zones) {
-  drawKing(ctx, 492, 52, 252, 348, { seed: 41, boss: true });
+  drawKing(ctx, 516, 40, 244, 362, { seed: 41, boss: true });
+  drawHero(ctx, 394, 208, 158, 218, { seed: 7 });
   panel(ctx, 14, 24, 478, 122);
   text(ctx, 'YOUR DISCARD PILE', 32, 58, 43, PAL.bone, 'left', 900, 2);
-  text(ctx, 'WEARS A CROWN', 32, 100, 43, '#ff8296', 'left', 900, 2);
+  text(ctx, 'WEARS A CROWN', 32, 100, 43, '#ff2e78', 'left', 900, 2);
   text(ctx, 'EVERY CARD YOU PLAY, THE KING PLAYS BACK.', 32, 130, 18, '#7df0d4', 'left', 900, 1);
-  panel(ctx, 14, 154, 452, 62);
-  wrap(ctx, 'One shared deck. Cast up to 3 spells a turn into the Inheritance Queue — the King casts the front card back at you at 90% strength. Bury your strongest spell behind junk, seal it, poison it, or watch him wear it.',
-    28, 170, 424, 14.5, PAL.bone, 19, 700);
+  panel(ctx, 14, 154, 386, 70);
+  wrap(ctx, 'One shared deck. Cast up to 3 spells a turn into the Inheritance Queue — the King casts the front card back at 90% strength. Bury your strongest spell behind junk, seal it, poison it, or he wears it.',
+    28, 168, 358, 14.5, PAL.bone, 18.5, 700);
   const demo = [REGISTRY.find((f) => f.name === 'Grave Meteor II' && f.court === 'ember'),
     REGISTRY.find((f) => f.name === 'Coffin Key' && f.court === 'gilt'),
     REGISTRY.find((f) => f.name === 'Sour Vintage' && f.court === 'tide')];
-  demo.forEach((f, i) => drawCard(ctx, f, 28 + i * 118, 226, 106, 142, { lift: true }));
-  plate(ctx, 28, 374, 330, 24, '#f7ecd2', PAL.crimson);
+  demo.forEach((f, i) => drawCard(ctx, f, 24 + i * 108, 232, 98, 132, { lift: true }));
+  plate(ctx, 28, 374, 330, 24, '#fff7e6', PAL.crimson);
   text(ctx, 'YOUR FACE (MINT)  vs  HIS FACE (CRIMSON)', 193, 386, 14.5, PAL.darkText, 'center', 900, 1);
   button(ctx, zones, 28, 404, 216, 38, '▶  START THE RUN', 'start', null, { hot: true, size: 16 });
   button(ctx, zones, 256, 404, 200, 38, `CODEX · ${REGISTRY.length} FORMS`, 'codex', null, { mint: true, size: 14 });
   text(ctx, `YOU ${PLAYER_MAX_HP} LIFE  •  FIRST KING ${KINGS[0].hp}  •  9 KINGS  •  HIS LIES INVERT EXACTLY`,
-    28, 456, 13, PAL.bone, 'left', 800, 1.2);
+    28, 450, 12.5, PAL.bone, 'left', 800, 1.1);
   strip(ctx, 470, 14);
 }
 
 function header(ctx, state, title, sub) {
-  panel(ctx, 0, 0, W, 44, 'rgba(42,20,32,0.95)');
+  panel(ctx, 0, 0, W, 44, 'rgba(27,20,70,0.96)');
   text(ctx, title, 14, 22, 21, PAL.bone, 'left', 900, 1.6);
   text(ctx, sub, W - 14, 22, 14.5, PAL.amber, 'right', 900, 1.4);
 }
 
 function renderPacks(ctx, state, zones) {
   header(ctx, state, 'OPEN THE PACKS — BUILD HIS DECK', `PACK ${5 - state.packsLeft}/4 · DECK ${state.deck.length}/20 · ● ${state.coins} COIN`);
-  plate(ctx, 104, 50, 560, 26, '#f7ecd2', '#0d8a6e');
+  plate(ctx, 104, 50, 560, 26, '#fff7e6', '#0a9e7e');
   text(ctx, 'KEEP 3 OF 5. EVERY SPELL YOU KEEP, A KING WILL CAST BACK AT YOU.', W / 2, 63, 15, PAL.darkText, 'center', 900, 0.8);
   state.packPicks.forEach((card, i) => {
     const f = formById(card.formId);
     const x = 56 + i * 136, y = 86;
     if (f.rank === 2) { ctx.save(); ctx.shadowColor = PAL.amber; ctx.shadowBlur = 24; ctx.fillStyle = 'rgba(240,184,74,0.4)'; ctx.fillRect(x, y, 120, 164); ctx.restore(); }
     drawCard(ctx, f, x, y, 120, 164, { lift: true, selected: state.selectedUid === card.uid });
-    plate(ctx, x + 14, y + 170, 92, 20, f.rank === 2 ? '#f0b84a' : '#f7ecd2', PAL.crimson);
+    plate(ctx, x + 14, y + 170, 92, 20, f.rank === 2 ? '#f0b84a' : '#fff7e6', PAL.crimson);
     text(ctx, f.rank === 2 ? '★ RANK III' : f.rank === 1 ? 'RANK II' : 'RANK I', x + 60, y + 180, 13, PAL.darkText, 'center', 900, 1.2);
     zones.push({ x, y, w: 120, h: 164, action: 'pack-pick', data: card.uid, label: f.name });
   });
@@ -99,13 +100,13 @@ function renderPacks(ctx, state, zones) {
   });
   strip(ctx, 408, 16);
   text(ctx, 'SEALED AND POISONED CARDS ARE GIFTS HE CANNOT USE. HEAVY CARDS WANT JUNK IN FRONT OF THEM.',
-    W / 2, 440, 14, '#ffb3bc', 'center', 900, 1);
+    W / 2, 440, 14, '#ffc2d4', 'center', 900, 1);
 }
 
 function renderNode(ctx, state, zones) {
   const king = KINGS[state.kingIndex];
   header(ctx, state, `CHOOSE THE NEXT KING — ${state.kingIndex + 1} OF 9`, `YOU ${state.hp} LIFE · ● ${state.coins} COIN`);
-  plate(ctx, 94, 50, 580, 26, '#f7ecd2', '#0d8a6e');
+  plate(ctx, 94, 50, 580, 26, '#fff7e6', '#0a9e7e');
   text(ctx, 'HIS FACE IS HIDDEN. HIS REWARD COURT IS NOT. REVEAL HIM FOR 3 COIN — OR GAMBLE.', W / 2, 63, 14.5, PAL.darkText, 'center', 900, 0.8);
   state.nodes.forEach((node, i) => {
     const x = 66 + i * 224, y = 86;
@@ -115,7 +116,7 @@ function renderNode(ctx, state, zones) {
     if (node.revealed) {
       drawKing(ctx, x + 38, y + 10, 124, 156, { seed: 60 + state.kingIndex * 7 + i, boss: king.boss });
       text(ctx, king.name, x + 100, y + 182, 13.5, PAL.bone, 'center', 900, 0.8);
-      text(ctx, `${node.hp} LIFE · LIES ${Math.round(king.lie * 100)}%`, x + 100, y + 202, 13, '#ff8296', 'center', 900, 1);
+      text(ctx, `${node.hp} LIFE · LIES ${Math.round(king.lie * 100)}%`, x + 100, y + 202, 13, '#ff6b9d', 'center', 900, 1);
     } else {
       drawSigilCard(ctx, x + 46, y + 14, 108, 150, color, 'HIDDEN KING', rewardCourt?.id);
       text(ctx, 'IDENTITY HIDDEN', x + 100, y + 182, 13.5, PAL.bone, 'center', 900, 1.2);
@@ -134,15 +135,15 @@ function renderNode(ctx, state, zones) {
 function renderDraft(ctx, state, zones) {
   header(ctx, state, 'A KING IS BURIED — DRAFT 1 OF 3', `YOU ${state.hp} LIFE · ● ${state.coins} COIN · NEXT KING ${state.kingIndex + 1}/9`);
   drawKing(ctx, 612, 56, 140, 206, { seed: 80 + state.kingIndex, boss: KINGS[state.kingIndex]?.boss });
-  plate(ctx, 596, 268, 164, 40, '#2a1420', PAL.crimson);
-  text(ctx, KINGS[state.kingIndex]?.name ?? '', 678, 282, 12, '#ff8296', 'center', 900, 0.4);
+  plate(ctx, 596, 268, 164, 40, '#1d1446', PAL.crimson);
+  text(ctx, KINGS[state.kingIndex]?.name ?? '', 678, 282, 12, '#ff6b9d', 'center', 900, 0.4);
   text(ctx, 'WAITS FOR YOU', 678, 298, 11, PAL.dim, 'center', 800, 1.6);
   state.draftChoices.forEach((card, i) => {
     const f = formById(card.formId);
     const x = 48 + i * 184, y = 66;
     drawCard(ctx, f, x, y, 152, 208, { lift: true });
     zones.push({ x, y, w: 152, h: 208, action: 'draft-pick', data: card.uid, label: f.name });
-    plate(ctx, x + 26, y + 216, 100, 20, '#f7ecd2', '#0d8a6e');
+    plate(ctx, x + 26, y + 216, 100, 20, '#fff7e6', '#0a9e7e');
     text(ctx, 'CLICK TO DRAFT', x + 76, y + 226, 12, PAL.darkText, 'center', 900, 1.2);
   });
   panel(ctx, 48, 322, 540, 84);
@@ -175,9 +176,9 @@ function renderCodex(ctx, state, zones) {
     button(ctx, zones, 548 + i * 54, 50, 48, 26, r === 'all' ? 'ALL' : 'I'.repeat(r + 1), 'codex-rank', r,
       { mint: state.codexRank === r, size: 12.5 });
   });
-  plate(ctx, 12, 80, 380, 24, '#f7ecd2', PAL.crimson);
+  plate(ctx, 12, 80, 380, 24, '#fff7e6', PAL.crimson);
   text(ctx, `SHOWING 24 OF ${filtered.length} MATCHING · ${REGISTRY.length} TOTAL`, 202, 92, 14.5, PAL.darkText, 'center', 900, 1);
-  plate(ctx, 404, 80, 352, 24, '#2a1420', '#0d8a6e');
+  plate(ctx, 404, 80, 352, 24, '#1d1446', '#0a9e7e');
   text(ctx, 'MINT DISC = YOUR FACE · CRIMSON = HIS', 580, 92, 14.5, '#7df0d4', 'center', 900, 1);
   shown.forEach((f, i) => {
     const x = 12 + (i % 8) * 94, y = 110 + Math.floor(i / 8) * 108;
@@ -187,37 +188,39 @@ function renderCodex(ctx, state, zones) {
   // court counts, big, under the grid
   COURTS.forEach((c, i) => {
     const n = REGISTRY.filter((f) => f.court === c.id).length;
-    plate(ctx, 12 + i * 140, 438, 132, 26, '#2a1420', c.color);
+    plate(ctx, 12 + i * 140, 438, 132, 26, '#1d1446', c.color);
     text(ctx, `${c.name} × ${n}`, 78 + i * 140, 451, 15.5, c.glow, 'center', 900, 1.2);
   });
   button(ctx, zones, 580, 438, 176, 26, '← BACK TO TABLE', 'back', null, { mint: true, size: 13 });
 }
 
-function auditPanel(ctx, x, y, w, h, title, color, rows, grade) {
+function auditPanel(ctx, x, y, w, h, title, color, rows, grade, bust) {
   // bright bone panel, dark text, huge numbers — no dark void, no overlap
-  plate(ctx, x, y, w, h, '#f7ecd2', color);
+  plate(ctx, x, y, w, h, '#fff7e6', color);
   ctx.fillStyle = color; ctx.fillRect(x, y, w, 44);
   text(ctx, title, x + 16, y + 22, 19, '#ffffff', 'left', 900, 0.8);
-  text(ctx, grade, x + w - 40, y + 74, 56, '#c21833', 'center', 900, 0);
+  text(ctx, grade, x + w - 40, y + 74, 56, '#d9043d', 'center', 900, 0);
   text(ctx, 'GRADE', x + w - 40, y + 106, 11, PAL.darkText, 'center', 900, 2.4);
+  if (bust === 'hero') drawHero(ctx, x + w - 74, y + 122, 68, 88, { noArm: true });
+  if (bust === 'king') drawKing(ctx, x + w - 74, y + 122, 68, 88, { noArm: true });
   let yy = y + 70;
   for (const [k, v, c] of rows) {
-    text(ctx, k, x + 16, yy, 14.5, '#5a4632', 'left', 800, 0.8);
-    text(ctx, String(v), x + w - 86, yy, 21, c ?? PAL.darkText, 'right', 900, 0.4);
+    text(ctx, k, x + 16, yy, 14.5, '#4a3a8e', 'left', 800, 0.8);
+    text(ctx, String(v), x + w - 92, yy, 21, ({ '#2fd6b5': '#0a8a6e', '#e33b4e': '#d9043d', '#e8b64c': '#b87a00' }[c] ?? c ?? PAL.darkText), 'right', 900, 0.4);
     ctx.strokeStyle = 'rgba(90,70,50,0.25)'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(x + 16, yy + 15); ctx.lineTo(x + w - 86, yy + 15); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + 16, yy + 15); ctx.lineTo(x + w - 92, yy + 15); ctx.stroke();
     yy += 33;
   }
-  text(ctx, 'QUEUE AUDITED · LIES INVERTED · NO HIDDEN MATHS', x + w / 2, y + h - 16, 11.5, '#5a4632', 'center', 900, 1);
+  text(ctx, 'QUEUE AUDITED · LIES INVERTED · NO HIDDEN MATHS', x + w / 2, y + h - 16, 11.5, '#4a3a8e', 'center', 900, 1);
 }
 function renderAudit(ctx, state, zones) {
   const g = gradeRun(state);
   if (state.shotMode === 4 && state.auditPair) {
     header(ctx, state, 'THE AUDIT — WIN AND LOSS, BOTH ON RECORD', `SEED ${state.seed}`);
     const [win, loss] = state.auditPair;
-    auditPanel(ctx, 12, 52, 366, 352, 'VICTORY — CROWN BURIED', '#0d8a6e', win.rows, win.grade);
-    auditPanel(ctx, 390, 52, 366, 352, 'DEATH — HE WORE IT WELL', '#c21833', loss.rows, loss.grade);
-    plate(ctx, 84, 410, 600, 26, '#2a1420', PAL.amber);
+    auditPanel(ctx, 12, 52, 366, 352, 'VICTORY — CROWN BURIED', '#0a9e7e', win.rows, win.grade, 'hero');
+    auditPanel(ctx, 390, 52, 366, 352, 'DEATH — HE WORE IT WELL', '#d9043d', loss.rows, loss.grade, 'king');
+    plate(ctx, 84, 410, 600, 26, '#1d1446', PAL.amber);
     text(ctx, 'WHAT YOU DEALT — AND WHAT YOUR OWN CARDS DEALT BACK TO YOU', W / 2, 423, 15.5, PAL.amber, 'center', 900, 1);
     strip(ctx, 452, 16);
     return;
@@ -226,14 +229,14 @@ function renderAudit(ctx, state, zones) {
   header(ctx, state, win ? 'VICTORY — THE CROWN IS BURIED' : 'DEATH — YOUR PILE WEARS THE CROWN', `SEED ${state.seed}`);
   drawKing(ctx, 548, 60, 196, 300, { seed: 41, boss: true });
   auditPanel(ctx, 24, 60, 500, 336, win ? '9 KINGS BURIED' : `FELL TO KING ${state.kingIndex + 1} OF 9`,
-    win ? '#0d8a6e' : '#c21833', [
-      ['SPELL POWER DEALT', state.stats.dealt, '#0d8a6e'],
-      ['YOUR CARDS CAST BACK AT YOU', state.stats.ownCastBack, '#c21833'],
-      ['DAMAGE FROM YOUR OWN SPELLS', state.stats.ownDamageTaken, '#c21833'],
+    win ? '#0a9e7e' : '#d9043d', [
+      ['SPELL POWER DEALT', state.stats.dealt, '#0a9e7e'],
+      ['YOUR CARDS CAST BACK AT YOU', state.stats.ownCastBack, '#d9043d'],
+      ['DAMAGE FROM YOUR OWN SPELLS', state.stats.ownDamageTaken, '#d9043d'],
       ['SPELLS BURIED BEHIND JUNK', state.stats.buried, '#a86a14'],
       ['HIS LIES READ + INVERTED', state.stats.liesRead, '#a86a14'],
       ['LIFE REMAINING', `${Math.max(0, state.hp)}/${PLAYER_MAX_HP}`, PAL.darkText],
-      ...(win ? [] : [['CAUSE OF DEATH', 'YOUR OWN PILE', '#c21833']]),
+      ...(win ? [] : [['CAUSE OF DEATH', 'YOUR OWN PILE', '#d9043d']]),
     ], g.grade);
   button(ctx, zones, 24, 408, 230, 38, '▶  NEW RUN', 'restart', null, { hot: true, size: 15 });
   button(ctx, zones, 268, 408, 210, 38, `CODEX · ${REGISTRY.length}`, 'codex', null, { mint: true, size: 14 });
@@ -244,22 +247,22 @@ function renderAudit(ctx, state, zones) {
 function renderDuel(ctx, state, zones) {
   const king = KINGS[state.kingIndex];
   // banner: title + giant numbers
-  panel(ctx, 0, 0, W, 30, 'rgba(42,20,32,0.96)');
+  panel(ctx, 0, 0, W, 30, 'rgba(27,20,70,0.97)');
   text(ctx, 'YOUR DISCARD PILE WEARS A CROWN', 12, 15, 19, PAL.bone, 'left', 900, 1.4);
   text(ctx, `${REGISTRY.length} SPELLS · 9 KINGS · 1 SHARED DECK`, W - 12, 15, 17, PAL.amber, 'right', 900, 1.2);
   // hook band: one huge sentence, thumbnail-readable
   const hg = ctx.createLinearGradient(0, 30, W, 60);
-  hg.addColorStop(0, '#c21833'); hg.addColorStop(0.55, '#e33b4e'); hg.addColorStop(1, '#ff5a3c');
+  hg.addColorStop(0, '#d9043d'); hg.addColorStop(0.55, '#ff2e78'); hg.addColorStop(1, '#ff7a1f');
   ctx.fillStyle = hg; ctx.fillRect(0, 30, W, 30);
   frame(ctx, 0, 30, W, 30, '#ffd7dc', 0.9, 1.6);
-  text(ctx, 'EVERY CARD YOU PLAY, THE KING PLAYS BACK', W / 2, 45, 23, '#ffffff', 'center', 900, 1.6);
+  text(ctx, 'EVERY CARD YOU PLAY, THE KING PLAYS BACK', W / 2, 45, 25, '#ffffff', 'center', 900, 1.4);
 
   // ---- right rail: the King, BIG, then his life plate, PLAN, buttons ----
   drawKing(ctx, 600, 62, 156, 188, { seed: 50 + state.kingIndex * 13, boss: king.boss });
-  plate(ctx, 594, 252, 168, 52, '#f7ecd2', PAL.crimson);
+  plate(ctx, 594, 252, 168, 52, '#fff7e6', PAL.crimson);
   text(ctx, king.name, 678, 264, 12.5, PAL.darkText, 'center', 900, 0.3);
-  text(ctx, `KING ${Math.max(0, state.kingHp)}/${state.kingMaxHp}`, 678, 288, 25, '#c21833', 'center', 900, 0.8);
-  ctx.fillStyle = '#e8d9b8'; ctx.fillRect(602, 297, 152, 5);
+  text(ctx, `KING ${Math.max(0, state.kingHp)}/${state.kingMaxHp}`, 678, 288, 25, '#d9043d', 'center', 900, 0.8);
+  ctx.fillStyle = '#d9d2ff'; ctx.fillRect(602, 297, 152, 5);
   ctx.fillStyle = PAL.crimson;
   ctx.fillRect(602, 297, 152 * Math.max(0, state.kingHp) / Math.max(1, state.kingMaxHp), 5);
 
@@ -269,7 +272,7 @@ function renderDuel(ctx, state, zones) {
     text(ctx, '9 KINGS · LIFE', 678, 320, 13.5, PAL.amber, 'center', 900, 1.2);
     KINGS.forEach((k, i) => {
       const x = 618 + (i % 3) * 52, y = 340 + Math.floor(i / 3) * 20;
-      text(ctx, `${i + 1}${k.boss ? '★' : ''} ${k.hp}`, x, y, 15, k.boss ? '#ff8296' : PAL.bone, 'center', 900, 0.4);
+      text(ctx, `${i + 1}${k.boss ? '★' : ''} ${k.hp}`, x, y, 15, k.boss ? '#ff6b9d' : PAL.bone, 'center', 900, 0.4);
     });
     text(ctx, 'BOSS EVERY 3RD · LAST CASTS ×2', 678, 398, 10.5, PAL.dim, 'center', 900, 0.6);
   }
@@ -304,21 +307,24 @@ function renderDuel(ctx, state, zones) {
   button(ctx, zones, 594, 446, 168, 28, `CODEX ${REGISTRY.length} · ● ${state.coins}`, 'codex', null, { mint: true, size: 13 });
 
   // ---- top-left: his hand sigils + big state badges + log/composition strip ----
+  drawHero(ctx, 8, 60, 72, 100, { noArm: true });
+  plate(ctx, 10, 140, 68, 18, '#0a9e7e', '#b8fff0');
+  text(ctx, 'YOU', 44, 149, 13, '#ffffff', 'center', 900, 2);
   for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1]])
-    text(ctx, 'HIS HAND — THREAT COURT', 12 + ox, 70 + oy, 12.5, '#2a1420', 'left', 900, 1.2);
-  text(ctx, 'HIS HAND — THREAT COURT', 12, 70, 12.5, PAL.bone, 'left', 900, 1.2);
+    text(ctx, 'HIS HAND — THREAT COURT', 86 + ox, 70 + oy, 12, '#1d1446', 'left', 900, 0.8);
+  text(ctx, 'HIS HAND — THREAT COURT', 86, 70, 12, PAL.bone, 'left', 900, 0.8);
   state.kingHand.forEach((card, i) => {
     const f = formById(card.formId);
-    drawSigilCard(ctx, 12 + i * 68, 78, 62, 80, courtOf(f.court).color, courtOf(f.court).name, f.court);
+    drawSigilCard(ctx, 86 + i * 51, 78, 46, 80, courtOf(f.court).color, courtOf(f.court).name, f.court);
   });
   const badges = [
-    [`YOU ${Math.max(0, state.hp)}`, `/${PLAYER_MAX_HP} LIFE`, '#0d8a6e'],
-    [`TURN ${state.turn}`, `CASTS ${state.castsLeft}/3`, '#2a1420'],
-    [`KING ${state.kingIndex + 1}/9`, king.boss ? '★ BOSS' : 'LIE INVERTS', '#c21833'],
+    [`YOU ${Math.max(0, state.hp)}`, `/${PLAYER_MAX_HP} LIFE`, '#0a9e7e'],
+    [`TURN ${state.turn}`, `CASTS ${state.castsLeft}/3`, '#1d1446'],
+    [`KING ${state.kingIndex + 1}/9`, king.boss ? '★ BOSS' : 'LIE INVERTS', '#d9043d'],
   ];
   badges.forEach(([big, small, col], i) => {
     const x = 292 + i * 100;
-    plate(ctx, x, 64, 94, 48, '#f7ecd2', col);
+    plate(ctx, x, 64, 94, 48, '#fff7e6', col);
     text(ctx, big, x + 47, 82, 19, col, 'center', 900, 0.6);
     text(ctx, small, x + 47, 100, 11.5, PAL.darkText, 'center', 900, 1);
   });
@@ -329,16 +335,16 @@ function renderDuel(ctx, state, zones) {
     text(ctx, `${c.name} ${comp.byCourt[c.id]}`, 302 + i * 72, 128, 13.5, c.glow, 'left', 900, 0.8);
   });
   text(ctx, comp.threats ? `⚠ ${comp.threats} CAST-BACK ≥5 QUEUED` : 'NO HEAVY CAST-BACK QUEUED',
-    302, 147, 12.5, comp.threats ? '#ff8296' : '#7df0d4', 'left', 900, 0.6);
+    302, 147, 12.5, comp.threats ? '#ff6b9d' : '#7df0d4', 'left', 900, 0.6);
   text(ctx, `RANKS ${comp.byRank.join('·')}`, 578, 147, 12.5, PAL.bone, 'right', 900, 0.8);
 
   // ---- claim / flash banner (persistent label, contradiction crimson) ----
   if (state.flash) {
-    plate(ctx, 12, 160, 574, 32, '#c21833', '#ffd7dc');
+    plate(ctx, 12, 160, 574, 32, '#d9043d', '#ffd7dc');
     text(ctx, state.flash.text, 299, 176, 21, '#ffffff', 'center', 900, 1);
   } else if (state.claim) {
     const contra = state.claim.contradiction;
-    plate(ctx, 12, 160, 574, 32, contra ? '#c21833' : '#f7ecd2', contra ? '#ffd7dc' : PAL.crimson);
+    plate(ctx, 12, 160, 574, 32, contra ? '#d9043d' : '#fff7e6', contra ? '#ffd7dc' : PAL.crimson);
     text(ctx, state.claim.text + (contra ? '  ⚠ LIE — INVERT IT!' : ''), 299, 176, 18,
       contra ? '#ffffff' : PAL.darkText, 'center', 900, 0.8);
   }
@@ -361,7 +367,7 @@ function renderDuel(ctx, state, zones) {
       ctx.lineTo(gx + 24, gy + 16); ctx.closePath(); ctx.fill();
       text(ctx, '?', x + qw / 2, qy + 38, 30, PAL.bone, 'center', 900, 0);
       text(ctx, 'HE STARVES', x + qw / 2, qy + 68, 13, PAL.bone, 'center', 900, 1.2);
-      plate(ctx, x - 4, 196, qw + 8, 30, '#f7ecd2', PAL.amber);
+      plate(ctx, x - 4, 196, qw + 8, 30, '#fff7e6', PAL.amber);
       text(ctx, 'QUEUE DRAINED', x + qw / 2, 211, 14, PAL.darkText, 'center', 900, 0.6);
       continue;
     }
@@ -376,9 +382,11 @@ function renderDuel(ctx, state, zones) {
     // pinned countdown label — the proof, sized for 300px
     const line1 = f.keyword === 'Sealed' ? `#${i + 1} SEALED` : f.keyword === 'Poisoned' ? `#${i + 1} POISONED` : `#${i + 1} HE CASTS THIS`;
     const line2 = f.keyword === 'Sealed' ? 'IT FIZZLES' : f.keyword === 'Poisoned' ? `−${f.king} TO HIM` : `IN ${turns} TURN${turns > 1 ? 'S' : ''} −${f.king}`;
-    plate(ctx, x - 4, 196, qw + 8, 30, hot ? '#c21833' : '#f7ecd2', hot ? '#ffd7dc' : courtOf(f.court).color);
-    text(ctx, line1, x + qw / 2, 204, 11.5, hot ? '#ffd7dc' : '#5a4632', 'center', 900, 0.8);
-    text(ctx, line2, x + qw / 2, 217, 16.5, hot ? '#ffffff' : PAL.darkText, 'center', 900, 0.4);
+    plate(ctx, x - 4, 196, qw + 8, 30, hot ? '#d9043d' : '#fff7e6', hot ? '#ffd7dc' : courtOf(f.court).color);
+    const fitQ = (str, size) => { ctx.font = `900 ${size}px "Arial Narrow","Noto Sans Condensed",sans-serif`;
+      while (size > 9 && ctx.measureText(str).width > qw + 2) { size -= 0.5; ctx.font = `900 ${size}px "Arial Narrow","Noto Sans Condensed",sans-serif`; } return size; };
+    text(ctx, line1, x + qw / 2, 204, fitQ(line1, 11.5), hot ? '#ffd7dc' : '#4a3a8e', 'center', 900, 0.4);
+    text(ctx, line2, x + qw / 2, 217, fitQ(line2, 17.5), hot ? '#ffffff' : PAL.darkText, 'center', 900, 0.2);
     zones.push({ x, y: qy, w: qw, h: qh, action: 'inspect', data: card.uid, label: f.name });
     if (i < 4 && state.queue[i + 1]) {
       const sameCourt = formById(state.queue[i + 1].formId).court === f.court;
@@ -393,13 +401,16 @@ function renderDuel(ctx, state, zones) {
   // ---- NEXT / THEN strip, huge ----
   const nxt = state.queue[0] ? formById(state.queue[0].formId) : null;
   const then = state.queue[1] ? formById(state.queue[1].formId) : null;
-  plate(ctx, 12, 340, 574, 28, '#2a1420', PAL.crimson);
+  plate(ctx, 12, 340, 574, 28, '#1d1446', PAL.crimson);
   const faceLabel = (f) => f.keyword === 'Sealed' ? 'IT FIZZLES' : f.keyword === 'Poisoned' ? `−${f.king} TO HIM` : `−${f.king}`;
-  text(ctx, nxt ? `NEXT HE PLAYS: YOUR ${nxt.name.toUpperCase()} ${faceLabel(nxt)}` : 'NEXT HE PLAYS: NOTHING — CAST FREELY',
-    22, 354, 17, '#ff8296', 'left', 900, 0.6);
-  if (then) {
-    text(ctx, `THEN: ${then.name.toUpperCase()} ${faceLabel(then)}`, 576, 354, 17, PAL.amber, 'right', 900, 0.6);
-  }
+  const nextStr = nxt ? `NEXT HE PLAYS: YOUR ${nxt.name.toUpperCase()} ${faceLabel(nxt)}` : 'NEXT HE PLAYS: NOTHING — CAST FREELY';
+  const thenStr = then ? `THEN: ${then.name.toUpperCase()} ${faceLabel(then)}` : '';
+  let ntSize = 18.5;
+  const ntWidth = () => { ctx.font = `900 ${ntSize}px "Arial Narrow","Noto Sans Condensed",sans-serif`;
+    return ctx.measureText(nextStr).width + (thenStr ? ctx.measureText(thenStr).width + 26 : 0); };
+  while (ntSize > 13 && ntWidth() > 548) ntSize -= 0.5;
+  text(ctx, nextStr, 22, 354, ntSize, '#ff8ab5', 'left', 900, 0.4);
+  if (thenStr) text(ctx, thenStr, 576, 354, ntSize, PAL.amber, 'right', 900, 0.4);
 
   // ---- your hand: 5 big tagged cards ----
   state.hand.forEach((card, i) => {
