@@ -6,6 +6,8 @@
 // generated sprite duelists + procedural canvas cards, no dependencies,
 // fully offline (assets are local WebP under game/assets/).
 //
+// Revision v8 (card art): 10 generated spell illustrations in forecast/hand/
+// codex art windows, hand badges clear of the footer, larger key 300px labels.
 // Revision v7 (sprites): HEROES rail (7 selectable portraits + cat) + KINGS
 // rail (the other 8 Kings) flank full-body generated sprites — blue/white/
 // gold hero with crystal sceptre, black-red-gold King with white fur collar

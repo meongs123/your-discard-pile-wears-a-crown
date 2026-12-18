@@ -57,8 +57,8 @@ hands, or poison it so it wounds him instead.
   a centre-field damage badge, and the King's lie in a speech bubble beside
   his head. The cast-back flash and damage badge expire on your next action
   or after a few seconds. Layout principles only — every character is
-  original generated sprite art (Agnes, `game/assets/README.md`), every
-  card and emblem original procedural canvas.
+  original generated sprite art (Agnes, `game/assets/README.md`), spell
+  illustrations original generated art, emblems original procedural canvas.
 - **9 Kings, boss every third**, the last casts two cards a turn. You start at 40
   life; the Kings run 34/38/60/52/56/82/64/74/104 life and his face hits at 90%
   of yours, while mend/ward/gilt healing is a trickle (a third / a quarter / +1).
@@ -88,9 +88,13 @@ procedural bezier duelists render instead. Portrait rails flank them:
 individual generated anime portrait in a gold-trimmed frame. Behind the
 field sits a saturated cyan-to-magenta gradient backdrop with a sunburst
 and half-strength confetti. Cards are glossy original anime trading
-cards: burst-ray art windows, a bold spell creature plus a court
-familiar, rarity stars, holo shine, and the two face numbers in big
-corner discs — all procedural canvas, nothing traced or copied. Crimson
+cards: generated spell illustrations (10 signature spells — Widow Bell,
+Grave Meteor, Salt Confetti, Coffin Key, Sour Vintage, Drowned Crown,
+Moth Confession, Iron Psalm, Pale Serpent, The Ninth Bell) in the art
+window of forecast, hand and codex cards, a court familiar, rarity
+stars, holo shine, and the two face numbers in big corner discs;
+remaining spells keep their procedural motif icons, which are also the
+load-failure fallback — nothing traced or copied. Crimson
 is danger and his face; mint-cyan is health and yours; gold is gilt. The
 hook band and the NEXT/THEN strip are sized for a 300px thumbnail, and each
 queue card pins its countdown and damage in a ribbon on the card.
@@ -109,7 +113,7 @@ deterministically with `?shot=1..4&seed=20261218` (see `shots.json`).
 Entered in [make.fun best-card-game-20261218-0000](https://make.fun/bounty/best-card-game-20261218-0000).
 MIT licensed.
 
-## v7 sprite roster layout
+## v8 card art + sprite roster layout
 
 The duel screen follows the roster pakem at 768×480: navy title strip
 (288 SPELLS · 9 KINGS · 1 SHARED DECK · 6 KEYWORDS) over a hot-pink
@@ -130,3 +134,9 @@ Palette: navy `#101445`, indigo `#24216E`, royal `#1164E8`, cyan `#00E8F6`,
 turquoise `#0DCBB7`, magenta `#F32496`, crimson `#E51D43`, violet `#8129E8`,
 gold `#FFD42A`, cream `#FFF7DC`, emerald `#05A77E`. All numbers are read
 from live simulation state; mechanics and balance are unchanged.
+
+v8 adds the generated spell-card illustrations above (352px WebP, ~0.33 MiB
+for all ten, attribution in `game/assets/README.md`), raises the hand fan
+so the HIS/YOURS badges clear the footer, and enlarges the key 300px
+labels (hook, NEXT/THEN, life bars, END TURN, forecast names/badges).
+Mechanics, roster, layout and palette are unchanged from v7.

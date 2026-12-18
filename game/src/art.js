@@ -1,10 +1,12 @@
-// Art v7: original generated sprites (Agnes, ../assets/README.md) over
-// procedural cards/arena; procedural duelists = load-failure fallback.
+// Art v8: original generated sprites + spell-card illustrations (Agnes,
+// ../assets/README.md) over procedural arena; procedural duelists/motifs =
+// load-failure fallback for every sprite.
 import { makeRng, hashStr } from './rng.js';
 import { courtOf } from './data.js';
 const SPR = {};
 export function loadSprites() {
   const names = ['hero', 'king', 'cat',
+    ...CARD_ART.map((m) => `card-${m}`),
     ...[7, 9].flatMap((n, k) => Array.from({ length: n },
       (_, i) => `${k ? 'king' : 'hero'}-${i}`))];
   return Promise.all(names.map((n) => new Promise((res) => {
@@ -14,6 +16,20 @@ export function loadSprites() {
   })));
 }
 const spr = (n) => SPR[n]?.naturalWidth ? SPR[n] : null;
+// Motifs with a generated spell illustration (card-<motif>.webp); every other
+// motif keeps its procedural icon, which is also the load-failure fallback.
+export const CARD_ART = ['bell', 'meteor', 'wave', 'key', 'chalice',
+  'crown', 'moth', 'tower', 'serpent', 'bell9'];
+export function drawCardArt(ctx, motif, x, y, w, h, courtId, seed) {
+  const im = CARD_ART.includes(motif) ? spr(`card-${motif}`) : null;
+  if (!im) { drawMotif(ctx, motif, x, y, w, h, courtId, seed); return false; }
+  const sc = Math.max(w / im.naturalWidth, h / im.naturalHeight);
+  const dw = im.naturalWidth * sc, dh = im.naturalHeight * sc;
+  ctx.save(); rr(ctx, x, y, w, h, Math.min(6, h * 0.18)); ctx.clip();
+  ctx.drawImage(im, x + (w - dw) / 2, y + (h - dh) * 0.42, dw, dh);
+  ctx.restore();
+  return true;
+}
 function spritePortrait(ctx, x, y, w, h, im, stops, edge, sel) {
   ctx.save();
   if (sel) { ctx.shadowColor = '#FFD42A'; ctx.shadowBlur = 10; }
@@ -1283,6 +1299,10 @@ export function drawCard(ctx, form, x, y, w, h, opts = {}) {
   if (opts.selected) { ctx.strokeStyle = '#FFD82E'; ctx.lineWidth = 3.2; rr(ctx, x - 3, y - 3, w + 6, h + 6, 10); ctx.stroke(); }
   const ax = x + w * 0.07, ay = y + h * 0.345, aw = w * 0.86, ah = h * 0.415;
   ctx.save(); rr(ctx, ax, ay, aw, ah, 6); ctx.clip();
+  const hasArt = CARD_ART.includes(form.motif) && spr(`card-${form.motif}`);
+  if (hasArt) {
+    drawCardArt(ctx, form.motif, ax, ay, aw, ah, form.court, form.artSeed);
+  } else {
   const sky = ctx.createLinearGradient(ax, ay, ax, ay + ah);
   sky.addColorStop(0, '#b8fbff'); sky.addColorStop(0.55, cream); sky.addColorStop(1, top);
   ctx.fillStyle = sky; ctx.fillRect(ax, ay, aw, ah);
@@ -1295,7 +1315,8 @@ export function drawCard(ctx, form, x, y, w, h, opts = {}) {
   }
   ctx.restore();
   drawMotif(ctx, form.motif, ax + 1, ay + 1, aw - 2, ah - 2, form.court, form.artSeed);
-  if (Math.min(aw, ah) >= 34) drawFamiliar(ctx, form.court, ax + aw * 0.83, ay + ah * 0.74, Math.min(aw, ah) * 0.2775);
+  }
+  if (Math.min(aw, ah) >= 34) drawFamiliar(ctx, form.court, ax + aw * 0.85, ay + ah * 0.76, Math.min(aw, ah) * 0.24);
   ctx.restore();
   ctx.strokeStyle = '#101044'; ctx.lineWidth = 2; rr(ctx, ax, ay, aw, ah, 6); ctx.stroke();
   ctx.strokeStyle = 'rgba(255,247,230,0.9)'; ctx.lineWidth = 1.2; rr(ctx, ax + 2.5, ay + 2.5, aw - 5, ah - 5, 5); ctx.stroke();
@@ -1304,7 +1325,7 @@ export function drawCard(ctx, form, x, y, w, h, opts = {}) {
   ng.addColorStop(0, '#141C69'); ng.addColorStop(0.6, '#3d1f9e'); ng.addColorStop(1, '#141C69');
   ctx.fillStyle = ng; rr(ctx, x + 4, y + 4, w - 8, nameH, 5); ctx.fill();
   ctx.strokeStyle = '#FFD82E'; ctx.lineWidth = 1.6; ctx.stroke();
-  let nameSize = Math.max(9, Math.min(14.5, w * 0.155));
+  let nameSize = Math.max(10, Math.min(15.5, w * 0.17));
   const label = form.name.toUpperCase();
   ctx.font = `900 ${nameSize}px ${FONT}`;
   while (nameSize > 6 && ctx.measureText(label).width > w - 16) {
@@ -1315,7 +1336,7 @@ export function drawCard(ctx, form, x, y, w, h, opts = {}) {
   ctx.fillStyle = '#FFF8D9'; rr(ctx, x + 4, cy2 - h * 0.055, w - 8, h * 0.11, 5); ctx.fill();
   ctx.strokeStyle = deep; ctx.lineWidth = 1.5; ctx.stroke();
   const stripLabel = `${court.name} ${'I'.repeat(form.rank + 1)} · ${form.keyword.toUpperCase()}`;
-  let stripSize = Math.max(8, Math.min(11, w * 0.125 - 1.5));
+  let stripSize = Math.max(8.5, Math.min(12, w * 0.14 - 1));
   ctx.font = `900 ${stripSize}px ${FONT}`;
   while (stripSize > 7.5 && ctx.measureText(stripLabel).width > w - 16) {
     stripSize -= 0.5; ctx.font = `900 ${stripSize}px ${FONT}`;
@@ -1324,7 +1345,7 @@ export function drawCard(ctx, form, x, y, w, h, opts = {}) {
   for (let i = 0; i <= form.rank; i++) { // rarity stars tucked in art corner
     star(ctx, ax + 9 + i * 11, ay + 9, 4.6, '#FFD82E');
   }
-  const r = Math.max(12, Math.min(17, w * 0.17));
+  const r = Math.max(12.5, Math.min(18, w * 0.18));
   const ny = y + h - r - 3;
   for (const [nx, val, col, lab] of [
     [x + r + 5, `−${form.king}`, '#E92345', 'HIS'],
@@ -1341,7 +1362,7 @@ export function drawCard(ctx, form, x, y, w, h, opts = {}) {
     ctx.strokeStyle = 'rgba(255,247,230,0.95)'; ctx.lineWidth = 1.3;
     ctx.beginPath(); ctx.arc(nx, ny, r - 2.6, 0, 7); ctx.stroke();
     text(ctx, val, nx, ny - r * 0.14, r * 1.02, '#ffffff', 'center', 900, 0);
-    text(ctx, lab, nx, ny + r * 0.52, Math.max(6.5, r * 0.42), 'rgba(255,247,230,0.98)', 'center', 900, 0.6);
+    text(ctx, lab, nx, ny + r * 0.54, Math.max(7.5, r * 0.5), 'rgba(255,247,230,0.98)', 'center', 900, 0.4);
   }
   for (let i = 0; i < form.cost; i++) {
     ctx.fillStyle = '#FFD82E';

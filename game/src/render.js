@@ -1,5 +1,5 @@
 // Renderer: duel field, roster rails, sprite flank duelists, pakem footer.
-import { PAL, text, frame, panel, plate, rr, drawBackground, drawKing, drawHero, drawKingFull, drawHeroFull, drawCard, drawSigilCard, drawMotif, drawFamiliar, drawCrownPile, targetingLine, drawPortrait, drawCatPortrait, HERO_ART } from './art.js';
+import { PAL, text, frame, panel, plate, rr, drawBackground, drawKing, drawHero, drawKingFull, drawHeroFull, drawCard, drawSigilCard, drawMotif, drawCardArt, drawFamiliar, drawCrownPile, targetingLine, drawPortrait, drawCatPortrait, HERO_ART } from './art.js';
 import { REGISTRY, KINGS, COURTS, KEYWORDS, formById, courtOf } from './data.js';
 import { composition, planBest, gradeRun, PLAYER_MAX_HP } from './sim.js';
 
@@ -125,7 +125,7 @@ function topChrome(ctx, title, stats, headline) {
     for (const gx of [-8, 8]) { ctx.beginPath(); ctx.arc(gx, 3.5, 2, 0, 7); ctx.fill(); }
     ctx.restore();
   }
-  text(ctx, headline, W / 2, 33.5, fitSize(ctx, headline, W - 130, 23, 13), '#ffffff', 'center', 900, 1.1);
+  text(ctx, headline, W / 2, 33.5, fitSize(ctx, headline, W - 116, 24.5, 13), '#ffffff', 'center', 900, 1);
   for (const [sx, sy, sr] of [[150, 8, 3], [330, 13, 2.4], [470, 7, 3], [90, 33, 3.4], [678, 33, 3.4]]) {
     ctx.save(); ctx.fillStyle = '#ffffff';
     ctx.beginPath(); ctx.moveTo(sx, sy - sr); ctx.quadraticCurveTo(sx, sy, sx + sr, sy);
@@ -332,7 +332,7 @@ function fitSize(ctx, str, maxW, start, min) {
 }
 function lifeBar(ctx, x, y, w, h, label, hp, max, colA, colB) {
   plate(ctx, x, y, w, h, '#101044', colA);
-  const bx = x + 112, bw = w - 120;
+  const bx = x + 118, bw = w - 126;
   ctx.save(); rr(ctx, bx, y + 4, bw, h - 8, 6); ctx.clip();
   ctx.fillStyle = 'rgba(255,247,230,0.25)'; ctx.fillRect(bx, y + 4, bw, h - 8);
   const g = ctx.createLinearGradient(bx, y, bx + bw, y);
@@ -342,7 +342,7 @@ function lifeBar(ctx, x, y, w, h, label, hp, max, colA, colB) {
   ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fillRect(bx, y + 4, bw, (h - 8) / 2);
   ctx.restore();
   frame(ctx, bx, y + 4, bw, h - 8, '#FFF8D9', 0.9, 1.4);
-  text(ctx, label, x + 8, y + h / 2 + 0.5, 15.5, '#ffffff', 'left', 900, 0.4);
+  text(ctx, label, x + 8, y + h / 2 + 0.5, 16.5, '#ffffff', 'left', 900, 0.3);
 }
 function rowLabel(ctx, x, y, w, label, color, right = '', rightColor = PAL.amber) {
   plate(ctx, x, y, w, 12, '#101044', color);
@@ -364,7 +364,7 @@ function familiarSlot(ctx, zones, x, y, w, h, token, his) {
     return;
   }
   const f = formById(token.formId);
-  drawMotif(ctx, f.motif, x + 3, y + 1, w - 6, h - 15, f.court, f.artSeed);
+  drawCardArt(ctx, f.motif, x + 3, y + 1, w - 6, h - 15, f.court, f.artSeed);
   drawFamiliar(ctx, f.court, x + w - 11, y + 10, 7.5);
   plate(ctx, x + 3, y + h - 14, w - 6, 13, '#FFF8D9', courtOf(f.court).color);
   const nmParts = f.name.toUpperCase().split(' ');
@@ -397,14 +397,14 @@ function queueTile(ctx, zones, x, y, w, h, card, i, selected) {
   ctx.fillStyle = ng; ctx.fillRect(x, y, w, 19);
   ctx.fillStyle = court.color; ctx.fillRect(x, y + 19, w, 3);
   const nameStr = f.name.toUpperCase();
-  text(ctx, nameStr, x + w / 2, y + 10, fitSize(ctx, nameStr, w - 14, 14, 9), '#ffffff', 'center', 900, 0.1);
-  drawMotif(ctx, f.motif, x + 1, y + 22, 34, 26, f.court, f.artSeed);
+  text(ctx, nameStr, x + w / 2, y + 10, fitSize(ctx, nameStr, w - 10, 15, 10), '#ffffff', 'center', 900, 0.1);
+  drawCardArt(ctx, f.motif, x + 1, y + 22, 34, 26, f.court, f.artSeed);
   drawFamiliar(ctx, f.court, x + 28, y + 29, 7);
   const kw = f.keyword.toUpperCase();
   text(ctx, kw, x + 37, y + 31, fitSize(ctx, kw, w - 41, 15.5, 8), court.color, 'left', 900, 0);
   const tag = i === 0 ? 'NEXT · NOW' : i === 1 ? 'THEN · IN 2T' : `#${i + 1} · IN ${i + 1}T`;
   const faceNote = f.keyword === 'Sealed' ? `FIZZLE #${i + 1}·${i + 1}T` : f.keyword === 'Poisoned' ? `WOUNDS #${i + 1}·${i + 1}T` : tag;
-  text(ctx, faceNote, x + 36, y + 44, fitSize(ctx, faceNote, w - 40, 11.5, 7.5),
+  text(ctx, faceNote, x + 36, y + 44, fitSize(ctx, faceNote, w - 38, 12.5, 8.5),
     hot ? PAL.red : PAL.darkText, 'left', 900, 0.1);
   const by = y + h - 23;
   const hg2 = ctx.createLinearGradient(x, by, x, y + h);
@@ -417,11 +417,11 @@ function queueTile(ctx, zones, x, y, w, h, card, i, selected) {
   if (f.keyword === 'Sealed') {
     text(ctx, 'FIZZLE', x + w / 4, by + 12, fitSize(ctx, 'FIZZLE', w / 2 - 7, 14, 10), '#ffffff', 'center', 900, 0);
   } else {
-    text(ctx, f.keyword === 'Poisoned' ? 'HIM' : 'HIS', x + w / 4, by + 5.5, 8, PAL.cream, 'center', 900, 0.8);
-    text(ctx, `−${f.king}`, x + w / 4, by + 16.5, 15.5, '#ffffff', 'center', 900, 0);
+    text(ctx, f.keyword === 'Poisoned' ? 'HIM' : 'HIS', x + w / 4, by + 5.5, 9, PAL.cream, 'center', 900, 0.6);
+    text(ctx, `−${f.king}`, x + w / 4, by + 16.5, 16.5, '#ffffff', 'center', 900, 0);
   }
-  text(ctx, 'YOURS', x + w * 0.75, by + 5.5, 8, '#eafff8', 'center', 900, 0.8);
-  text(ctx, `${f.you}`, x + w * 0.75, by + 16.5, 15.5, '#ffffff', 'center', 900, 0);
+  text(ctx, 'YOURS', x + w * 0.75, by + 5.5, 9, '#eafff8', 'center', 900, 0.6);
+  text(ctx, `${f.you}`, x + w * 0.75, by + 16.5, 16.5, '#ffffff', 'center', 900, 0);
   ctx.restore();
   ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2.6; rr(ctx, x, y, w, h, 9); ctx.stroke();
   ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1.2; rr(ctx, x + 2.5, y + 2.5, w - 5, h - 5, 7); ctx.stroke();
@@ -576,12 +576,12 @@ function renderDuel(ctx, state, zones) {
   const then = state.queue[1] ? formById(state.queue[1].formId) : null;
   plate(ctx, 176, 308, 416, 23, PAL.midnight, PAL.red);
   const faceLabel = (f) => f.keyword === 'Sealed' ? 'IT FIZZLES' : f.keyword === 'Poisoned' ? `−${f.king} TO HIM` : `−${f.king}`;
-  const nextStr = nxt ? `NEXT #1 HE PLAYS: ${nxt.name.toUpperCase()} ${faceLabel(nxt)}` : 'NEXT HE PLAYS: NOTHING — CAST FREELY';
-  const thenStr = then ? `THEN #2: ${then.name.toUpperCase()} ${faceLabel(then)}` : '';
-  let ntSize = 18;
+  const nextStr = nxt ? `NEXT HE PLAYS: ${nxt.name.toUpperCase()} ${faceLabel(nxt)}` : 'NEXT HE PLAYS: NOTHING — CAST FREELY';
+  const thenStr = then ? `THEN: ${then.name.toUpperCase()} ${faceLabel(then)}` : '';
+  let ntSize = 19.5;
   const ntW = () => { ctx.font = `900 ${ntSize}px "Arial Narrow","Noto Sans Condensed",sans-serif`;
     return ctx.measureText(nextStr).width + (thenStr ? ctx.measureText(thenStr).width + 18 : 0); };
-  while (ntSize > 11 && ntW() > 398) ntSize -= 0.5;
+  while (ntSize > 12 && ntW() > 400) ntSize -= 0.5;
   text(ctx, nextStr, 184, 320, ntSize, '#ff8ab5', 'left', 900, 0.3);
   if (thenStr) text(ctx, thenStr, 584, 320, ntSize, PAL.gold, 'right', 900, 0.3);
   const plan = planBest(state);
@@ -652,16 +652,16 @@ function renderDuel(ctx, state, zones) {
   state.hand.forEach((card, i) => {
     const f = formById(card.formId);
     const t = n > 1 ? i / (n - 1) - 0.5 : 0;
-    const cxp = 384 + t * 302, cyp = 420 - (0.5 - Math.abs(t)) * 10;
+    const cxp = 384 + t * 302, cyp = 418 - (0.5 - Math.abs(t)) * 8;
     const castable = f.keyword === 'Free' || state.castsLeft > 0;
     ctx.save(); ctx.translate(cxp, cyp); ctx.rotate(t * 0.1);
-    drawCard(ctx, f, -35, -42, 70, 84, { lift: true, selected: state.selectedUid === card.uid, dim: !castable });
-    if (f.keyword === 'Free') frame(ctx, -38, -44, 76, 88, PAL.gold, 1, 2.4);
+    drawCard(ctx, f, -33, -38, 66, 76, { lift: true, selected: state.selectedUid === card.uid, dim: !castable });
+    if (f.keyword === 'Free') frame(ctx, -36, -40, 72, 80, PAL.gold, 1, 2.4);
     ctx.restore();
-    zones.push({ x: cxp - 36, y: cyp - 42, w: 72, h: 84, action: 'cast', data: card.uid, label: f.name });
+    zones.push({ x: cxp - 34, y: cyp - 38, w: 68, h: 76, action: 'cast', data: card.uid, label: f.name });
   });
-  plate(ctx, 340, 375, 88, 15, PAL.midnight, PAL.cyan);
-  text(ctx, 'YOUR HAND', 384, 383, fitSize(ctx, 'YOUR HAND', 80, 11.5, 9.5), PAL.cyan, 'center', 900, 0.6);
+  plate(ctx, 340, 362, 88, 14, PAL.midnight, PAL.cyan);
+  text(ctx, 'YOUR HAND', 384, 369.5, fitSize(ctx, 'YOUR HAND', 80, 11.5, 9.5), PAL.cyan, 'center', 900, 0.6);
   panel(ctx, 568, 378, 154, 80);
   text(ctx, 'ECHO STACK', 576, 389, 12, PAL.gold, 'left', 900, 1);
   (state.chain ?? []).slice(0, 2).forEach((c, i) => {
@@ -680,7 +680,7 @@ function renderDuel(ctx, state, zones) {
       : state.castsLeft > 0 ? 'PROMPT: CAST OR END TURN' : 'PROMPT: END TURN';
     text(ctx, promptStr, 576, 428, fitSize(ctx, promptStr, 138, 11, 8.5), PAL.turquoise, 'left', 900, 0.3);
   }
-  button(ctx, zones, 574, 438, 142, 18, 'END TURN ▸ HE INHERITS', 'end-turn', null, { hot: true, size: 12.5 });
+  button(ctx, zones, 574, 436, 142, 20, 'END TURN ▸ HE INHERITS', 'end-turn', null, { hot: true, size: 13.5 });
   topChrome(ctx, 'YOUR DISCARD PILE WEARS A CROWN',
     `${REGISTRY.length} SPELLS · 9 KINGS · 1 SHARED DECK · 6 KEYWORDS`,
     'EVERY CARD YOU PLAY, THE KING PLAYS BACK');
