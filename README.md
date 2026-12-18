@@ -45,7 +45,7 @@ hands, or poison it so it wounds him instead.
   strip ("INSPECT GRAVE METEOR II HEAVY 14/−13 · +2 HEAVY CROWN") — no hidden
   maths. Open deck composition, threat count, coloured duel log and coin
   toasts stay pinned on the table.
-- **Duel field (v4.1)**: two facing fields — the King's familiar row on top
+- **Duel field (v6.1 roster)**: two facing fields — the King's familiar row on top
   (your spent spells, returned as familiars), the inheritance row in the
   middle is the Inheritance Queue as landscape tiles, your familiar row below
   (familiars summoned by your casts; a cast-back moves its token to his row).
@@ -73,22 +73,24 @@ hands, or poison it so it wounds him instead.
 ## Look
 
 Original anime duelists, shown FULL-BODY flanking the duel field from the
-moment the game starts: flowing bezier coat tails and scarf, tapered gradient
-legs, rounded boots, cel shading with soft shadow and rim light — smooth
-curves throughout, rendered on a 2x supersampled canvas and downscaled for
-clean anti-aliased edges, no blocky shapes. The King is a platinum-maned
-royal antagonist in a tilted gold crown, a halo fan of your discarded cards
-behind his head; you are the cyan-maned hero with a gold circlet and an
-orange scarf. Behind the field sits a saturated cyan-to-magenta gradient
-backdrop with a sunburst and half-strength confetti. Cards are glossy
-original anime trading cards: burst-ray art windows, a bold spell creature
-plus a chibi court familiar (flame imp, wave sprite, vine imp, coin imp),
-rarity stars, holo shine, and the two face numbers in big corner discs. All
-art is procedural canvas from seeded strokes, no image assets. Crimson is
-danger and his face; mint-cyan is health and yours; gold is gilt. The duel
-field owns the whole frame; the hook band and the NEXT/THEN strip are sized
-for a 300px thumbnail, and each queue card pins its countdown and damage in
-a ribbon on the card.
+moment the game starts, drawn as layered bezier shapes with gradients and
+cel shading on a 2x supersampled canvas, downscaled for clean anti-aliased
+edges. The King wears a black-red-gold robe with a large white fur collar,
+long white hair in detailed locks, sharp red eyes, a jagged red-gold crown
+and a raised red-crystal sceptre, posed three-quarter toward you. The hero
+has layered blue hair locks, complex blue-white-gold layered armour, a
+flared coat, a crystal tiara and a raised crystal sceptre, also in a
+dynamic three-quarter pose, both figures overlapping the board edges.
+Portrait rails flank them: 7 hero faces plus the cat familiar, and the
+other 8 Kings, each an individual anime portrait. Behind the field sits a
+saturated cyan-to-magenta gradient backdrop with a sunburst and
+half-strength confetti. Cards are glossy original anime trading cards:
+burst-ray art windows, a bold spell creature plus a court familiar, rarity
+stars, holo shine, and the two face numbers in big corner discs. All art is
+original procedural canvas — no traced or embedded raster images. Crimson
+is danger and his face; mint-cyan is health and yours; gold is gilt. The
+hook band and the NEXT/THEN strip are sized for a 300px thumbnail, and each
+queue card pins its countdown and damage in a ribbon on the card.
 
 ## Run it
 
@@ -104,17 +106,19 @@ deterministically with `?shot=1..4&seed=20261218` (see `shots.json`).
 Entered in [make.fun best-card-game-20261218-0000](https://make.fun/bounty/best-card-game-20261218-0000).
 MIT licensed.
 
-## v6 roster layout
+## v6.1 roster layout
 
 The duel screen follows the roster pakem at 768×480: navy title strip
 (288 SPELLS · 9 KINGS · 1 SHARED DECK · 6 KEYWORDS) over a hot-pink
-headline, a HEROES rail of 7 selectable portraits (blue/gold frames; picking
-one re-skins the big hero) and a KINGS rail with the other 8 Kings
-(magenta/gold; picking one inspects him). Between the rails stand the big
-hero — blue/gold/white armour, crystal tiara, spiky blue-cyan hair, raised
-crystal sceptre — and the King — white robe with red lining and gold
-embroidery, tall jagged gold crown, long white-lavender hair, raised gold
-sceptre — both smooth layered-bezier originals. Centre board: KING life bar
+headline, a HEROES rail of 8 portraits — 7 selectable heroes (blue/gold
+frames; picking one re-skins the big hero) plus the cat familiar — and a
+KINGS rail with the other 8 Kings (magenta/gold; picking one inspects
+him). Between the rails stand the big hero — layered blue-white-gold
+armour, crystal tiara, layered blue hair locks, flared coat, raised
+crystal sceptre — and the King — black-red-gold robe, large white fur
+collar, jagged red-gold crown, long white hair, sharp red eyes, raised
+red-crystal sceptre — both smooth layered-bezier originals in
+three-quarter poses overlapping the board edges. Centre board: KING life bar
 + claim/LIE bubble, familiar rows, inheritance row of 5 forecast cards
 (keyword, countdown, HIS/YOURS faces), turn strip, NEXT/THEN, PLAN/INSPECT,
 YOU life bar; foot: DUEL LOG | angled hand | ECHO STACK + END TURN, over the

@@ -195,14 +195,14 @@ export const HERO_ART = [
   { name: 'GOGGLE SAGE', hair: '#7a4a21', hair2: '#c98a4a', hairD: '#3d2410', out: '#0DCBB7', out2: '#5b3a1a', eye: ['#ffb03c', '#7a4a00'], style: 'goggles' },
 ];
 export const KING_ART = [
-  { hair: '#e8e2f2', hair2: '#ffffff', hairD: '#8e7ab8', robe: '#FFF7DC', lining: '#E51D43', accent: '#05A77E', eye: ['#ff8a5c', '#c4002e'], style: 'crown' },
-  { hair: '#f0eaf8', hair2: '#ffffff', hairD: '#a08cc8', robe: '#FFF7DC', lining: '#E51D43', accent: '#F32496', eye: ['#ff7a5c', '#c4002e'], style: 'crown' },
+  { hair: '#e8e2f2', hair2: '#ffffff', hairD: '#8e7ab8', robe: '#1c0a1e', lining: '#E51D43', accent: '#FFD42A', eye: ['#ff6a4a', '#c40000'], style: 'crown' },
+  { hair: '#f4eefc', hair2: '#ffffff', hairD: '#9a86c4', robe: '#160714', lining: '#E51D43', accent: '#FFD42A', eye: ['#ff5a3c', '#b80000'], style: 'crown' },
   { hair: '#2a2a3a', hair2: '#4a5a4a', hairD: '#101018', robe: '#1d2b22', lining: '#05A77E', accent: '#FFD42A', eye: ['#0DCBB7', '#045c46'], style: 'crown' },
   { hair: '#c9a8ff', hair2: '#e9dcff', hairD: '#6e3ac8', robe: '#2a1a5e', lining: '#8129E8', accent: '#00E8F6', eye: ['#c9a8ff', '#5b1fd6'], style: 'long' },
   { hair: '#8ae8ff', hair2: '#e6fdff', hairD: '#1164E8', robe: '#0a2a6e', lining: '#00E8F6', accent: '#FFF7DC', eye: ['#00E8F6', '#0a4a8e'], style: 'crown' },
-  { hair: '#f2c84a', hair2: '#ffe98a', hairD: '#a86a00', robe: '#FFF7DC', lining: '#f06400', accent: '#E51D43', eye: ['#ffb03c', '#a84a00'], style: 'crown' },
+  { hair: '#f2c84a', hair2: '#ffe98a', hairD: '#a86a00', robe: '#2a1408', lining: '#f06400', accent: '#E51D43', eye: ['#ffb03c', '#a84a00'], style: 'crown' },
   { hair: '#d8d8e2', hair2: '#ffffff', hairD: '#5a5a72', robe: '#16162a', lining: '#8129E8', accent: '#0DCBB7', eye: ['#0DCBB7', '#045c46'], style: 'skull' },
-  { hair: '#ffd7ec', hair2: '#ffffff', hairD: '#F32496', robe: '#FFF7DC', lining: '#F32496', accent: '#FFD42A', eye: ['#ff9ecd', '#c4005c'], style: 'long' },
+  { hair: '#ffd7ec', hair2: '#ffffff', hairD: '#F32496', robe: '#2a0a24', lining: '#F32496', accent: '#FFD42A', eye: ['#ff9ecd', '#c4005c'], style: 'long' },
   { hair: '#3a3a4a', hair2: '#6e6e8a', hairD: '#101018', robe: '#241428', lining: '#E51D43', accent: '#FFD42A', eye: ['#ff7a5c', '#8e0000'], style: 'demon' },
 ];
 const OUT = '#101445';
@@ -282,12 +282,14 @@ function face(ctx, cx, cy, r, king, v) {
   ctx.lineWidth = Math.max(1.8, r * 0.13);
   for (const s of [-1, 1]) {
     ctx.beginPath();
-    ctx.moveTo(cx + s * r * 0.78, cy - r * (king ? 0.34 : 0.26));
-    ctx.quadraticCurveTo(cx + s * r * 0.46, cy - r * (king ? 0.52 : 0.44), cx + s * r * 0.16, cy - r * (king ? 0.3 : 0.34));
+    const bx = (king ? r * 0.1 : -r * 0.07);
+    ctx.moveTo(cx + bx + s * r * 0.76, cy - r * (king ? 0.36 : 0.26));
+    ctx.quadraticCurveTo(cx + bx + s * r * 0.44, cy - r * (king ? 0.56 : 0.46), cx + bx + s * r * 0.14, cy - r * (king ? 0.28 : 0.34));
     ctx.stroke();
   }
-  animeEye(ctx, cx - r * 0.46, cy + r * 0.1, r * 0.62, r * 0.52, v.eye, king, 1);
-  animeEye(ctx, cx + r * 0.46, cy + r * 0.1, r * 0.62, r * 0.52, v.eye, king, -1);
+  const fx = king ? r * 0.1 : -r * 0.07; // 3/4 turn toward the opponent
+  animeEye(ctx, cx + fx - r * 0.44, cy + r * 0.1, r * (king ? 0.64 : 0.6), r * (king ? 0.6 : 0.54), v.eye, king, 1);
+  animeEye(ctx, cx + fx + r * 0.44, cy + r * 0.08, r * (king ? 0.72 : 0.56), r * (king ? 0.62 : 0.56), v.eye, king, -1);
   S(ctx, [['M', cx + r * 0.03, cy + r * 0.3], ['Q', cx - r * 0.06, cy + r * 0.52, cx + r * 0.05, cy + r * 0.56]],
     'rgba(160,90,50,0.9)', Math.max(1, r * 0.06));
   if (king) {
@@ -319,8 +321,8 @@ function hair(ctx, cx, cy, r, v, king) {
   }
   if (v.style === 'long' || king) { // flowing back mane to the shoulders
     for (const s of [-1, 1]) {
-    lock(ctx, cx + s * r * 0.75, cy - r * 0.7, cx + s * r * 1.35, cy + r * 2.5, r * 0.42, g, s * 0.5);
-    lock(ctx, cx + s * r * 0.45, cy - r * 1.0, cx + s * r * 1.05, cy + r * 2.9, r * 0.36, g, s * 0.35);
+    lock(ctx, cx + s * r * 0.98, cy - r * 0.7, cx + s * r * 1.52, cy + r * 2.5, r * 0.3, g, s * 0.5);
+    lock(ctx, cx + s * r * 0.82, cy - r * 1.0, cx + s * r * 1.28, cy + r * 2.9, r * 0.26, g, s * 0.35);
     }
   }
   P(ctx, [['M', cx - r * 1.08, cy + r * 0.55],
@@ -329,15 +331,27 @@ function hair(ctx, cx, cy, r, v, king) {
     ['Q', cx + r * 0.55, cy - r * 0.28, cx, cy - r * 0.18],
     ['Q', cx - r * 0.55, cy - r * 0.28, cx - r * 1.08, cy + r * 0.55], ['Z']], g, 2.3);
   const spikes = king
-    ? [[-0.7, -1.2, -1.45, -1.55], [-0.25, -1.45, -0.55, -2.15], [0.3, -1.45, 0.62, -2.1], [0.75, -1.15, 1.5, -1.4]]
+    ? [[-0.7, -1.2, -1.2, -1.5], [-0.25, -1.45, -0.45, -1.95], [0.3, -1.45, 0.52, -1.9], [0.75, -1.15, 1.22, -1.38]]
     : [[-0.85, -0.95, -1.7, -1.35], [-0.5, -1.35, -1.05, -2.25], [-0.05, -1.5, -0.18, -2.5],
     [0.42, -1.42, 0.78, -2.35], [0.85, -1.0, 1.72, -1.3], [-1.0, -0.3, -1.85, -0.35], [1.0, -0.3, 1.85, -0.3]];
   for (const [bx, by, tx, ty] of spikes)
     lock(ctx, cx + bx * r, cy + by * r, cx + tx * r, cy + ty * r, r * 0.34, g, tx > bx ? 0.4 : -0.4);
-  const bangs = [[-0.85, -0.75, -0.95, 0.02], [-0.5, -0.95, -0.42, -0.2], [-0.12, -1.02, 0.02, -0.3],
+  const bangs = (king || v.style === 'long')
+    ? [[-0.9, -0.7, -1.08, -0.05], [-0.55, -0.95, -0.68, -0.38], [-0.15, -1.05, -0.22, -0.55],
+    [0.25, -1.02, 0.34, -0.5], [0.62, -0.9, 0.78, -0.3], [0.95, -0.55, 1.14, 0.3], [-1.0, -0.45, -1.2, 0.34]]
+    : [[-0.85, -0.75, -0.95, 0.02], [-0.5, -0.95, -0.42, -0.2], [-0.12, -1.02, 0.02, -0.3],
     [0.28, -1.0, 0.44, -0.16], [0.66, -0.88, 0.86, 0.0], [0.95, -0.55, 1.12, 0.42], [-1.0, -0.45, -1.18, 0.46]];
   for (const [bx, by, tx, ty] of bangs)
     lock(ctx, cx + bx * r, cy + by * r, cx + tx * r, cy + ty * r, r * 0.3, g, 0.3);
+  for (let i = -3; i <= 3; i++) { // layered strand detail over the cap
+    S(ctx, [['M', cx + i * r * 0.24, cy - r * 1.42],
+      ['Q', cx + i * r * 0.34, cy - r * 0.8, cx + i * r * 0.3, cy - r * 0.3]],
+      i % 2 ? 'rgba(255,255,255,0.6)' : 'rgba(16,20,69,0.35)', Math.max(1, r * 0.055));
+  }
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) // long side locks, cel lines
+    S(ctx, [['M', cx + s * r * (0.72 + i * 0.14), cy - r * 0.5],
+      ['Q', cx + s * r * (0.95 + i * 0.16), cy + r * 0.7, cx + s * r * (0.88 + i * 0.18), cy + r * (1.5 + i * 0.35)]],
+      i % 2 ? 'rgba(255,255,255,0.55)' : 'rgba(16,20,69,0.3)', Math.max(1, r * 0.05));
   if (v.style === 'demon') for (const s of [-1, 1]) {
     P(ctx, [['M', cx + s * r * 0.72, cy - r * 1.25],
     ['C', cx + s * r * 1.35, cy - r * 1.9, cx + s * r * 1.5, cy - r * 2.5, cx + s * r * 1.28, cy - r * 2.95],
@@ -360,15 +374,19 @@ function tiara(ctx, cx, cy, r, gem = '#00E8F6') {
 }
 function crown(ctx, cx, cy, r, v, tall = 1) {
   ctx.save(); ctx.translate(cx + r * 0.14, cy - r * 1.32); ctx.rotate(-0.07);
-  const w = r * 1.9, h = r * 1.25 * tall;
+  const w = r * 1.62, h = r * 1.12 * tall;
   const g = grad(ctx, -w / 2, -h, w / 2, 0, [[0, '#fff3a8'], [0.5, '#FFD42A'], [1, '#f06400']]);
   P(ctx, [['M', -w / 2, 0], ['L', -w / 2, -h * 0.72], ['Q', -w * 0.36, -h * 0.3, -w * 0.27, -h * 0.42],
     ['L', -w * 0.16, -h * 1.02], ['Q', -w * 0.06, -h * 0.45, 0, -h * 0.5],
     ['L', w * 0.1, -h * 1.18], ['Q', w * 0.2, -h * 0.45, w * 0.3, -h * 0.42],
     ['L', w * 0.42, -h * 0.88], ['Q', w * 0.48, -h * 0.4, w / 2, -h * 0.55],
     ['L', w / 2, 0], ['Q', 0, h * 0.16, -w / 2, 0], ['Z']], g, 2.2);
-  P(ctx, [['M', -w / 2, -h * 0.2], ['Q', 0, -h * 0.04, w / 2, -h * 0.2], ['L', w / 2, 0],
-    ['Q', 0, h * 0.16, -w / 2, 0], ['Z']], '#c43c00', 1.6);
+  for (const gx of [-0.36, -0.08, 0.2, 0.42]) // crimson enamel between gold spikes
+    P(ctx, [['M', gx * w, -h * 0.34], ['L', (gx + 0.09) * w, -h * 0.78], ['L', (gx + 0.18) * w, -h * 0.34], ['Z']],
+      grad(ctx, 0, -h, 0, 0, [[0, '#ff5a7a'], [1, '#8e0f24']]), 1.3);
+  P(ctx, [['M', -w / 2, -h * 0.24], ['Q', 0, -h * 0.06, w / 2, -h * 0.24], ['L', w / 2, 0],
+    ['Q', 0, h * 0.16, -w / 2, 0], ['Z']], grad(ctx, -w / 2, 0, w / 2, 0, [[0, '#8e0f24'], [0.5, '#E51D43'], [1, '#8e0f24']]), 1.6);
+  S(ctx, [['M', -w / 2, -h * 0.24], ['Q', 0, -h * 0.06, w / 2, -h * 0.24]], '#FFD42A', 2);
   for (const [gx, gc] of [[-0.32, v.accent ?? '#00E8F6'], [0, '#E51D43'], [0.32, '#00E8F6']]) {
     E(ctx, gx * w, -h * 0.1, r * 0.13, r * 0.16, gc, 1.4);
     E(ctx, gx * w - r * 0.04, -h * 0.15, r * 0.045, r * 0.045, '#fff', 0);
@@ -405,14 +423,23 @@ export function drawPortrait(ctx, x, y, w, h, kind, variant, selected = false) {
     ctx.closePath(); ctx.fill();
   }
   ctx.restore();
-  const cx = x + w / 2, cy = y + h * 0.44, r = Math.min(w, h) * 0.325;
+  const cx = x + w / 2, cy = y + h * 0.47, r = Math.min(w, h) * 0.36;
   const out = king ? v.robe : v.out, out2 = king ? v.lining : v.out2;
   P(ctx, [['M', x - 2, y + h + 2], ['C', x + w * 0.08, y + h * 0.78, cx - r * 0.9, y + h * 0.72, cx - r * 0.55, y + h * 0.7],
     ['Q', cx, y + h * 0.88, cx + r * 0.55, y + h * 0.7],
     ['C', cx + r * 0.9, y + h * 0.72, x + w * 0.92, y + h * 0.78, x + w + 2, y + h + 2], ['Z']],
     grad(ctx, x, y + h * 0.7, x, y + h, [[0, out], [1, out2]]), 2);
+  if (king) for (let i = -2; i <= 2; i++) // big white fur collar, portrait scale
+    E(ctx, cx + i * r * 0.42, y + h * 0.78 + Math.abs(i) * 1.6, r * 0.34, r * 0.27,
+      grad(ctx, cx, y + h * 0.68, cx, y + h * 0.9, [[0, '#ffffff'], [1, '#cfc4e8']]), 1.4, i * 0.18);
+  else for (const s of [-1, 1]) // layered pauldron plates
+    for (let i = 0; i < 3; i++)
+      P(ctx, [['M', cx + s * r * 0.3, y + h * (0.72 + i * 0.07)],
+      ['Q', cx + s * r * 1.15, y + h * (0.66 + i * 0.07), cx + s * r * 1.3, y + h * (0.82 + i * 0.07)],
+      ['Q', cx + s * r * 0.7, y + h * (0.86 + i * 0.07), cx + s * r * 0.3, y + h * (0.84 + i * 0.07)], ['Z']],
+      grad(ctx, cx, y + h * 0.66, cx + s * w / 2, y + h, [[0, i === 1 ? '#FFD42A' : '#ffffff'], [0.6, v.out], [1, v.hairD]]), 1.4);
   P(ctx, [['M', cx - r * 0.55, y + h * 0.7], ['Q', cx, y + h * 0.9, cx + r * 0.55, y + h * 0.7],
-    ['Q', cx, y + h * 0.8, cx - r * 0.55, y + h * 0.7], ['Z']], king ? '#fff' : '#FFD42A', 1.4);
+    ['Q', cx, y + h * 0.8, cx - r * 0.55, y + h * 0.7], ['Z']], king ? '#E51D43' : '#FFD42A', 1.4);
   E(ctx, cx, y + h * 0.86, r * 0.17, r * 0.2, king ? '#E51D43' : '#00E8F6', 1.4);
   P(ctx, [['M', cx - r * 0.34, cy + r * 0.95], ['L', cx + r * 0.34, cy + r * 0.95],
     ['L', cx + r * 0.4, y + h * 0.74], ['L', cx - r * 0.4, y + h * 0.74], ['Z']],
@@ -426,11 +453,11 @@ export function drawPortrait(ctx, x, y, w, h, kind, variant, selected = false) {
     P(ctx, [['M', cx, cy + r * 0.28], ['L', cx + r * 0.16, cy + r * 0.55], ['L', cx - r * 0.16, cy + r * 0.55], ['Z']], '#101018', 1.2);
     for (let i = -2; i <= 2; i++)
     S(ctx, [['M', cx + i * r * 0.18, cy + r * 0.78], ['L', cx + i * r * 0.18, cy + r * 1.02]], '#5a5a72', 1.6);
-    crown(ctx, cx, cy - r * 0.15, r * 0.92, v, 0.9);
+    crown(ctx, cx, cy + r * 0.12, r * 0.8, v, 0.85);
   } else {
     face(ctx, cx, cy, r, king, v);
     hair(ctx, cx, cy, r, v, king);
-    if (king) crown(ctx, cx, cy, r, v, 1);
+    if (king) crown(ctx, cx, cy + r * 0.22, r * 0.84, v, 0.92);
     else if (v.style === 'goggles') goggles(ctx, cx, cy, r);
     else if (variant % 7 === 0) tiara(ctx, cx, cy, r);
     else if (v.style !== 'hood') {
@@ -453,6 +480,37 @@ export function drawKing(ctx, x, y, w, h, opts = {}) {
 }
 export function drawHero(ctx, x, y, w, h, opts = {}) {
   drawPortrait(ctx, x, y, w, h, 'hero', opts.variant ?? 0, false);
+}
+export function drawCatPortrait(ctx, x, y, w, h) { // roster slot 8: cat familiar
+  ctx.save();
+  ctx.fillStyle = grad(ctx, x, y, x + w, y + h, [[0, '#0a2a6e'], [0.55, '#8129E8'], [1, '#F32496']]);
+  rr(ctx, x, y, w, h, 7); ctx.fill(); rr(ctx, x, y, w, h, 7); ctx.clip();
+  const cx = x + w / 2, cy = y + h * 0.52, r = Math.min(w, h) * 0.34;
+  for (const s of [-1, 1]) {
+    P(ctx, [['M', cx + s * r * 0.85, cy - r * 0.55], ['L', cx + s * r * 1.05, cy - r * 1.45],
+    ['L', cx + s * r * 0.25, cy - r * 0.95], ['Z']],
+    grad(ctx, cx, cy - r * 1.5, cx, cy, [[0, '#e6fdff'], [1, '#8ae8ff']]), 1.9);
+    P(ctx, [['M', cx + s * r * 0.78, cy - r * 0.72], ['L', cx + s * r * 0.92, cy - r * 1.22],
+    ['L', cx + s * r * 0.42, cy - r * 0.88], ['Z']], '#ff9ecd', 1.1);
+  }
+  E(ctx, cx, cy, r * 1.08, r * 0.95, grad(ctx, cx, cy - r, cx, cy + r, [[0, '#ffffff'], [0.6, '#cfeaff'], [1, '#8ae8ff']]), 2);
+  for (const s of [-1, 1]) {
+    animeEye(ctx, cx + s * r * 0.42, cy - r * 0.08, r * 0.5, r * 0.52, ['#00E8F6', '#1164E8'], false, s);
+    E(ctx, cx + s * r * 0.72, cy + r * 0.34, r * 0.22, r * 0.12, 'rgba(255,110,150,0.65)', 0, s * 0.2);
+    for (let i = 0; i < 3; i++)
+      S(ctx, [['M', cx + s * r * 0.55, cy + r * (0.18 + i * 0.14)],
+      ['Q', cx + s * r * 0.95, cy + r * (0.12 + i * 0.16), cx + s * r * 1.25, cy + r * (0.05 + i * 0.2)]],
+      'rgba(16,20,69,0.65)', 1.1);
+  }
+  P(ctx, [['M', cx - r * 0.14, cy + r * 0.28], ['L', cx + r * 0.14, cy + r * 0.28], ['L', cx, cy + r * 0.46], ['Z']], '#F32496', 1.2);
+  S(ctx, [['M', cx, cy + r * 0.46], ['Q', cx - r * 0.18, cy + r * 0.62, cx - r * 0.34, cy + r * 0.5]], '#7a1030', 1.5);
+  S(ctx, [['M', cx, cy + r * 0.46], ['Q', cx + r * 0.18, cy + r * 0.62, cx + r * 0.34, cy + r * 0.5]], '#7a1030', 1.5);
+  E(ctx, cx, cy - r * 0.82, r * 0.16, r * 0.2, '#FFD42A', 1.3);
+  sparkle(ctx, x + w * 0.16, y + h * 0.16, 3.4, '#ffffff');
+  ctx.restore();
+  ctx.strokeStyle = '#1164E8'; ctx.lineWidth = 2.2; rr(ctx, x + 1, y + 1, w - 2, h - 2, 7); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,212,42,0.9)'; ctx.lineWidth = 1.1;
+  rr(ctx, x + 3.2, y + 3.2, w - 6.4, h - 6.4, 5.5); ctx.stroke();
 }
 
 function limb(ctx, pts, widths, fill, lw = 2.2) {
@@ -541,10 +599,10 @@ function drawHeroBody(ctx, x, y, w, h, opts = {}) {
   enter(ctx, x, y, w, h);
   aura(ctx, false);
   for (const s of [-1, 1]) {
-    P(ctx, [['M', s * 12, 118], ['C', s * 52, 140, s * 58, 210, s * 44, 292],
-    ['C', s * 34, 262, s * 26, 205, s * 8, 168], ['Q', s * 4, 140, s * 12, 118], ['Z']],
+    P(ctx, [['M', s * 12, 114], ['C', s * 58, 132, s * 66, 208, s * 52, 296],
+    ['C', s * 40, 264, s * 28, 205, s * 8, 166], ['Q', s * 4, 138, s * 12, 114], ['Z']],
     grad(ctx, 0, 110, s * 58, 296, [[0, v.out], [0.6, '#24216E'], [1, '#101445']]), 2.3);
-    S(ctx, [['M', s * 50, 168], ['C', s * 54, 218, s * 48, 262, s * 44, 290]], '#FFD42A', 2.6);
+    S(ctx, [['M', s * 56, 164], ['C', s * 62, 216, s * 56, 262, s * 51, 293]], '#FFD42A', 2.8);
     S(ctx, [['M', s * 40, 150], ['C', s * 46, 205, s * 40, 250, s * 34, 282]], 'rgba(0,232,246,0.65)', 2);
   }
   const hg = grad(ctx, -30, 20, 30, 150, [[0, v.hair2], [0.5, v.hair], [1, v.hairD]]);
@@ -584,6 +642,12 @@ function drawHeroBody(ctx, x, y, w, h, opts = {}) {
   S(ctx, [['M', -20, 116], ['Q', 0, 132, 20, 116]], '#FFD42A', 3);
   S(ctx, [['M', -14, 150], ['Q', 0, 158, 14, 150]], '#FFD42A', 2.2);
   S(ctx, [['M', -12, 164], ['Q', 0, 170, 12, 164]], 'rgba(16,20,69,0.5)', 2);
+  for (let i = 0; i < 3; i++) // layered breastplate rows, blue-white-gold
+    P(ctx, [['M', -21 + i * 2, 128 + i * 15], ['Q', 0, 140 + i * 15, 21 - i * 2, 128 + i * 15],
+    ['Q', 15 - i * 2, 146 + i * 15, 0, 152 + i * 14], ['Q', -15 + i * 2, 146 + i * 15, -21 + i * 2, 128 + i * 15], ['Z']],
+    grad(ctx, -22, 124 + i * 15, 22, 154 + i * 14,
+      [[0, '#ffffff'], [0.5, i === 1 ? '#8ae8ff' : '#dbeaff'], [1, v.out]]), 1.8);
+  for (const s of [-1, 1]) S(ctx, [['M', s * 19, 120], ['Q', s * 24, 146, s * 17, 174]], '#FFD42A', 2.4);
   P(ctx, [['M', 0, 126], ['L', 7, 138], ['L', 0, 152], ['L', -7, 138], ['Z']],
     grad(ctx, 0, 124, 0, 154, [[0, '#e6fdff'], [0.5, '#00E8F6'], [1, '#1164E8']]), 2);
   P(ctx, [['M', -19, 174], ['Q', 0, 184, 19, 174], ['L', 18, 188], ['Q', 0, 197, -18, 188], ['Z']],
@@ -598,7 +662,7 @@ function drawHeroBody(ctx, x, y, w, h, opts = {}) {
   limb(ctx, [[-24, 120], [-42, 102], [-46, 76]], [10.5, 8.5, 7],
     grad(ctx, -50, 70, -18, 126, [[0, '#ffffff'], [0.55, v.out], [1, v.hairD]]));
   E(ctx, -42, 102, 8.5, 8, '#FFD42A', 2);
-  sceptre(ctx, -47, 58, false, v);
+  ctx.save(); ctx.translate(-47, 74); ctx.scale(1.22, 1.22); ctx.translate(47, -74); sceptre(ctx, -47, 58, false, v); ctx.restore();
   hand(ctx, -46, 74, 7.6, skin, true);
   for (const s of [-1, 1]) {
     for (let i = 2; i >= 0; i--) {
@@ -688,7 +752,7 @@ function drawKingBody(ctx, x, y, w, h, opts = {}) {
     P(ctx, [['M', s * 13, 104], ['C', s * 34, 112, s * 38, 140, s * 30, 176],
     ['C', s * 26, 210, s * 30, 252, s * 36, 290], ['Q', s * 24, 282, s * 17, 288],
     ['C', s * 14, 240, s * 12, 190, s * 11, 150], ['Q', s * 10, 122, s * 13, 104], ['Z']],
-    grad(ctx, s * 8, 100, s * 40, 292, [[0, '#ffffff'], [0.5, v.robe], [1, '#d9c8a8']]), 2.4);
+    grad(ctx, s * 8, 100, s * 40, 292, [[0, '#3d0a24'], [0.45, '#160714'], [0.8, '#2a0a1e'], [1, '#12040f']]), 2.4);
     S(ctx, [['M', s * 13.5, 112], ['C', s * 12, 160, s * 13, 224, s * 18, 286]], v.lining, 4.2);
     S(ctx, [['M', s * 16.5, 114], ['C', s * 15, 162, s * 16, 224, s * 21, 284]], '#FFD42A', 2);
     S(ctx, [['M', s * 30, 140], ['C', s * 27, 180, s * 29, 232, s * 34, 284]], 'rgba(200,160,90,0.55)', 2.4);
@@ -697,15 +761,15 @@ function drawKingBody(ctx, x, y, w, h, opts = {}) {
     grad(ctx, -19, 182, 19, 205, [[0, '#fff3a8'], [0.5, '#FFD42A'], [1, '#f06400']]), 2.2);
   P(ctx, [['M', 0, 187], ['L', 6.5, 194], ['L', 0, 202], ['L', -6.5, 194], ['Z']], '#E51D43', 1.8);
   limb(ctx, [[23, 122], [42, 104], [47, 78]], [11, 9, 7],
-    grad(ctx, 18, 72, 52, 128, [[0, '#ffffff'], [0.55, v.robe], [1, v.lining]]));
+    grad(ctx, 18, 72, 52, 128, [[0, '#4a1030'], [0.55, '#1c0a1e'], [1, v.lining]]));
   P(ctx, [['M', 39, 88], ['Q', 47, 82, 55, 88], ['L', 53, 102], ['Q', 47, 96, 41, 102], ['Z']], '#fff', 1.9);
-  sceptre(ctx, 48, 58, true, v);
+  ctx.save(); ctx.translate(48, 76); ctx.scale(1.28, 1.28); ctx.translate(-48, -76); sceptre(ctx, 48, 58, true, v); ctx.restore();
   hand(ctx, 47, 76, 7.6, skin, true);
   for (const s of [-1, 1]) {
-    for (let i = 0; i < 4; i++) {
-    const fx = s * (10 + i * 8.5), fy = 104 + Math.abs(i - 1.2) * 5;
-    E(ctx, fx, fy, 10.5 - i * 0.8, 8.5 - i * 0.5,
-    grad(ctx, fx, fy - 9, fx, fy + 9, [[0, '#ffffff'], [1, '#d9d2ea']]), 1.9, s * 0.35);
+    for (let row = 0; row < 2; row++) for (let i = 0; i < 5; i++) { // huge fur collar, 2 rows
+    const fx = s * (6 + i * 9.5), fy = 100 + row * 13 + Math.abs(i - 1.4) * 4.5;
+    E(ctx, fx, fy, 12.5 - i * 0.7, 10 - i * 0.5,
+    grad(ctx, fx, fy - 10, fx, fy + 10, [[0, '#ffffff'], [1, row ? '#cfc4e8' : '#e9e2f8']]), 1.9, s * 0.35);
     }
     E(ctx, s * 27, 116, 5.5, 6.5, '#E51D43', 1.6); // shoulder gems
     E(ctx, s * 25.4, 113.6, 1.7, 1.7, '#fff', 0);
@@ -723,7 +787,7 @@ function drawKingBody(ctx, x, y, w, h, opts = {}) {
     face(ctx, 1, 58, 23.5, true, v);
     hair(ctx, 1, 58, 23.5, v, true);
   }
-  crown(ctx, 1, 58, 24.5, v, 1.18);
+  crown(ctx, 1, 62, 22, v, 1.05);
   S(ctx, [['M', 36, 126], ['C', 42, 170, 40, 230, 46, 284]], 'rgba(255,240,190,0.95)', 2.8);
   S(ctx, [['M', -34, 132], ['C', -40, 180, -38, 236, -44, 286]], 'rgba(255,255,255,0.75)', 2.2);
   sparkle(ctx, 54, 128, 5.5, '#FFD42A'); sparkle(ctx, -52, 104, 4.5, '#ffffff');
@@ -1184,10 +1248,10 @@ export function drawCard(ctx, form, x, y, w, h, opts = {}) {
   let nameSize = Math.max(9, Math.min(14.5, w * 0.155));
   const label = form.name.toUpperCase();
   ctx.font = `900 ${nameSize}px ${FONT}`;
-  while (nameSize > 8 && ctx.measureText(label).width > w - 12) {
+  while (nameSize > 6 && ctx.measureText(label).width > w - 16) {
     nameSize -= 0.5; ctx.font = `900 ${nameSize}px ${FONT}`;
   }
-  text(ctx, label, x + w / 2, y + 4 + nameH / 2 + 0.5, nameSize, '#ffffff', 'center', 900, 0.2);
+  text(ctx, label, x + w / 2, y + 4 + nameH / 2 + 0.5, nameSize, '#ffffff', 'center', 900, 0);
   const cy2 = y + h * 0.26;
   ctx.fillStyle = '#FFF8D9'; rr(ctx, x + 4, cy2 - h * 0.055, w - 8, h * 0.11, 5); ctx.fill();
   ctx.strokeStyle = deep; ctx.lineWidth = 1.5; ctx.stroke();
