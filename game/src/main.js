@@ -54,8 +54,8 @@ function stageShot1() {
   state.fieldYou = state.queue.map((c) => ({ uid: c.uid, formId: c.formId }));
   state.fieldKing = state.discard.map((c) => ({ uid: c.uid, formId: c.formId }));
   state.lastDamage = { amount: 14, target: 'king', label: 'GRAVE METEOR II' };
-  state.chain = [{ text: 'CHAIN 1 · YOU CAST METEOR II 14', kind: 'mint' },
-    { text: 'CHAIN 2 · ECHO REPEATS 3', kind: 'violet' }];
+  state.chain = [{ text: '1 · YOU CAST METEOR II 14', kind: 'mint' },
+    { text: '2 · ECHO REPEATS 3', kind: 'violet' }];
   state.toasts = [{ text: '+2 coin · buried behind junk', kind: 'coin', t: 0 }];
   state.stats = { dealt: 23, ownCastBack: 2, ownDamageTaken: 5, buried: 1, kingsKilled: 1, liesRead: 1 };
 }
@@ -79,8 +79,8 @@ function stageShot2() {
   state.fieldYou = state.queue.map((c) => ({ uid: c.uid, formId: c.formId }));
   state.fieldKing = state.discard.map((c) => ({ uid: c.uid, formId: c.formId }));
   state.lastDamage = { amount: 13, target: 'you', label: 'GRAVE METEOR II' };
-  state.chain = [{ text: 'CHAIN 1 · HE CASTS METEOR II −13', kind: 'crimson' },
-    { text: 'CHAIN 2 · LIE INVERTED — TRUE', kind: 'amber' }];
+  state.chain = [{ text: '1 · HE CASTS METEOR II −13', kind: 'crimson' },
+    { text: '2 · LIE INVERTED — TRUE', kind: 'amber' }];
   state.toasts = [{ text: '+1 coin · survived your own spell', kind: 'coin', t: 0 }];
   log(state, 'He casts YOUR Meteor II: −13.', 'crimson');
   log(state, 'His lie inverted: label true.', 'amber');
@@ -147,7 +147,19 @@ else if (shot === '2') stageShot2();
 else if (shot === '3') stageShot3();
 else if (shot === '4') stageShot4();
 
-function draw() { render(ctx, state, zones); }
+let overlayTimer = null, overlayKey = '';
+function armOverlayExpiry() {
+  const key = `${state.flash?.text ?? ''}|${state.lastDamage ? state.lastDamage.amount + state.lastDamage.label : ''}`;
+  if (key === overlayKey) return;
+  overlayKey = key;
+  clearTimeout(overlayTimer);
+  if (key !== '|' && !shot) { // flash + damage badge expire on a timer (or next action)
+    overlayTimer = setTimeout(() => {
+      state.flash = null; state.lastDamage = null; overlayKey = '|'; draw();
+    }, 2800);
+  }
+}
+function draw() { render(ctx, state, zones); armOverlayExpiry(); }
 draw();
 
 function toGame(ev) {
@@ -165,6 +177,7 @@ canvas.addEventListener('click', (ev) => {
   const p = toGame(ev);
   const z = [...zones].reverse().find((z) => p.x >= z.x && p.x <= z.x + z.w && p.y >= z.y && p.y <= z.y + z.h);
   if (!z) return;
+  state.flash = null; state.lastDamage = null; // overlay expires on the next action
   const hpBefore = state.hp, kingBefore = state.kingHp;
   switch (z.action) {
     case 'start': startPacks(state); sfx.bell(); break;
@@ -191,7 +204,6 @@ canvas.addEventListener('click', (ev) => {
       pickDraft(state, -1);
       break;
     }
-    case 'chain': state.chainPrompt = z.data; break;
   }
   if (state.hp < hpBefore) sfx.hurt();
   if (state.kingHp < kingBefore && state.screen === 'duel') sfx.cast();

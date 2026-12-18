@@ -1,5 +1,5 @@
-// Renderer v4 (duel field): facing monster zones + queue spell/trap row, full-body
-// duelists flanking. The duel table owns the whole frame (>=70% main panel). No side
+// Renderer v4.1 (duel field): facing familiar rows + inheritance row of
+// landscape queue tiles, full-body duelists locked in flank columns. No side
 // inspector/log columns — they are compressed into thin strips and the right
 // rail under the King. Proof labels (hook, queue countdown, NEXT/THEN, PLAN)
 // are sized to read at 300px thumbnail. Every claim label stays pinned.
@@ -244,56 +244,122 @@ function renderAudit(ctx, state, zones) {
   strip(ctx, 464, 15);
 }
 
-// ---- v4 DUEL FIELD: two facing fields, original layout principles only ----
-// King monster zone (top) / spell-trap row = Inheritance Queue (middle) /
-// your monster zone (bottom), full-body duelists flanking, LP bars top+bottom,
-// phase pills centre, hand fan curved along the foot. All art procedural.
-function lpBar(ctx, x, y, w, label, hp, max, colA, colB) {
-  plate(ctx, x, y, w, 20, '#1d1446', colA);
-  const bw = w - 196;
-  ctx.save(); rr(ctx, x + 188, y + 4, bw, 12, 6); ctx.clip();
-  ctx.fillStyle = 'rgba(255,247,230,0.25)'; ctx.fillRect(x + 188, y + 4, bw, 12);
-  const g = ctx.createLinearGradient(x + 188, y, x + 188 + bw, y);
+// ---- v4.1 DUEL FIELD: two facing fields, original layout principles only ----
+// King familiar row (top) / inheritance row = Inheritance Queue (middle) /
+// your familiar row (bottom), full-body duelists locked in their flank
+// columns, LIFE bars top+bottom, phase track centre, hand fan along the foot.
+// Queue cards are landscape tiles (full name, keyword, both face numbers big)
+// — never a portrait card squeezed sideways. All art procedural.
+function fitSize(ctx, str, maxW, start, min) {
+  let s = start;
+  ctx.font = `900 ${s}px "Arial Narrow","Noto Sans Condensed",sans-serif`;
+  while (s > min && ctx.measureText(str).width > maxW) {
+    s -= 0.5; ctx.font = `900 ${s}px "Arial Narrow","Noto Sans Condensed",sans-serif`;
+  }
+  return s;
+}
+function lifeBar(ctx, x, y, w, h, label, hp, max, colA, colB) {
+  plate(ctx, x, y, w, h, '#1d1446', colA);
+  const bx = x + 112, bw = w - 120;
+  ctx.save(); rr(ctx, bx, y + 4, bw, h - 8, 6); ctx.clip();
+  ctx.fillStyle = 'rgba(255,247,230,0.25)'; ctx.fillRect(bx, y + 4, bw, h - 8);
+  const g = ctx.createLinearGradient(bx, y, bx + bw, y);
   g.addColorStop(0, colA); g.addColorStop(1, colB);
   ctx.fillStyle = g;
-  ctx.fillRect(x + 188, y + 4, bw * Math.max(0, hp) / Math.max(1, max), 12);
-  ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fillRect(x + 188, y + 4, bw, 5);
+  ctx.fillRect(bx, y + 4, bw * Math.max(0, hp) / Math.max(1, max), h - 8);
+  ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fillRect(bx, y + 4, bw, (h - 8) / 2);
   ctx.restore();
-  frame(ctx, x + 188, y + 4, bw, 12, '#fff7e6', 0.9, 1.4);
-  text(ctx, label, x + 8, y + 10.5, 15.5, '#ffffff', 'left', 900, 0.6);
+  frame(ctx, bx, y + 4, bw, h - 8, '#fff7e6', 0.9, 1.4);
+  text(ctx, label, x + 8, y + h / 2 + 0.5, 15.5, '#ffffff', 'left', 900, 0.4);
 }
-function monsterSlot(ctx, zones, x, y, w, h, token, his) {
+// Solid label plate for a field row — row titles never sit on busy art.
+function rowLabel(ctx, x, y, w, label, color, right = '', rightColor = PAL.amber) {
+  plate(ctx, x, y, w, 12, '#1d1446', color);
+  text(ctx, label, x + 8, y + 6.5, 10.5, color, 'left', 900, 0.7);
+  if (right) text(ctx, right, x + w - 8, y + 6.5, 10.5, rightColor, 'right', 900, 0.5);
+}
+// Character locked inside its flank column: 0.88 wide, slight asymmetric
+// lean, hard clip so hair/scarf/cape can never spill over the field.
+function flank(ctx, x, y, w, h, lean, draw) {
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  const cx = x + w / 2, feet = y + h;
+  ctx.translate(cx, feet); ctx.rotate(lean); ctx.scale(0.88, 0.97); ctx.translate(-cx, -feet);
+  draw();
+  ctx.restore();
+}
+function familiarSlot(ctx, zones, x, y, w, h, token, his) {
   ctx.save();
   const g = ctx.createLinearGradient(x, y, x, y + h);
   g.addColorStop(0, his ? 'rgba(217,4,61,0.34)' : 'rgba(10,158,126,0.34)');
   g.addColorStop(1, 'rgba(29,20,70,0.55)');
-  ctx.fillStyle = g; rr(ctx, x, y, w, h, 9); ctx.fill();
+  ctx.fillStyle = g; rr(ctx, x, y, w, h, 8); ctx.fill();
   ctx.strokeStyle = his ? '#ff8ab5' : '#7df0d4'; ctx.lineWidth = 1.8;
   if (!token) ctx.setLineDash([5, 4]);
-  rr(ctx, x, y, w, h, 9); ctx.stroke(); ctx.restore();
+  rr(ctx, x, y, w, h, 8); ctx.stroke(); ctx.restore();
   if (!token) {
-    text(ctx, '◇', x + w / 2, y + h / 2 - 6, 20, 'rgba(255,247,230,0.75)', 'center', 900, 0);
-    text(ctx, 'EMPTY', x + w / 2, y + h - 9, 9.5, 'rgba(255,247,230,0.85)', 'center', 900, 1.2);
+    text(ctx, '◇ EMPTY', x + w / 2, y + h / 2 + 0.5, 10.5, 'rgba(255,247,230,0.9)', 'center', 900, 1);
     return;
   }
   const f = formById(token.formId);
-  drawMotif(ctx, f.motif, x + 4, y + 2, w - 8, h - 20, f.court, f.artSeed);
-  drawFamiliar(ctx, f.court, x + w - 15, y + h - 24, 11);
-  plate(ctx, x + 3, y + h - 16, w - 6, 13, '#fff7e6', courtOf(f.court).color);
-  let ns = 10.5; const nmParts = f.name.toUpperCase().split(' '); const nm = nmParts[0] + (['II','III'].includes(nmParts[nmParts.length-1]) ? ' '+nmParts[nmParts.length-1] : '');
-  ctx.font = `900 ${ns}px "Arial Narrow","Noto Sans Condensed",sans-serif`;
-  while (ns > 7 && ctx.measureText(nm).width > w - 34) { ns -= 0.5; ctx.font = `900 ${ns}px "Arial Narrow","Noto Sans Condensed",sans-serif`; }
-  text(ctx, nm, x + w / 2 - 6, y + h - 9.5, ns, PAL.darkText, 'center', 900, 0.2);
+  drawMotif(ctx, f.motif, x + 3, y + 1, w - 6, h - 15, f.court, f.artSeed);
+  drawFamiliar(ctx, f.court, x + w - 11, y + 10, 7.5);
+  plate(ctx, x + 3, y + h - 14, w - 6, 13, '#fff7e6', courtOf(f.court).color);
+  const nmParts = f.name.toUpperCase().split(' ');
+  const nm = nmParts[0] + (['II', 'III'].includes(nmParts[nmParts.length - 1]) ? ' ' + nmParts[nmParts.length - 1] : '');
+  const ns = fitSize(ctx, nm, w - 34, 10.5, 7);
+  text(ctx, nm, x + w / 2 - 6, y + h - 7.5, ns, PAL.darkText, 'center', 900, 0.1);
   ctx.fillStyle = his ? '#d9043d' : '#0a9e7e';
-  ctx.beginPath(); ctx.arc(x + w - 10, y + h - 9.5, 8.5, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + w - 10, y + h - 7.5, 8.5, 0, 7); ctx.fill();
   ctx.strokeStyle = '#191238'; ctx.lineWidth = 1.6; ctx.stroke();
-  text(ctx, his ? `−${f.king}` : `${f.you}`, x + w - 10, y + h - 9.5, 10.5, '#ffffff', 'center', 900, 0);
+  text(ctx, his ? `−${f.king}` : `${f.you}`, x + w - 10, y + h - 7.5, 10.5, '#ffffff', 'center', 900, 0);
   zones.push({ x, y, w, h, action: 'inspect', data: token.uid, label: f.name });
+}
+// Landscape queue tile: full name, keyword, countdown, small motif, and both
+// face numbers big enough to read at a 300px thumbnail.
+function queueTile(ctx, zones, x, y, w, h, card, i, selected) {
+  const f = formById(card.formId);
+  const court = courtOf(f.court);
+  const hot = f.king >= 5 && f.keyword !== 'Poisoned' && f.keyword !== 'Sealed';
+  ctx.save();
+  if (hot) {
+    ctx.shadowColor = PAL.crimson; ctx.shadowBlur = 15;
+    ctx.fillStyle = 'rgba(227,59,78,0.6)'; rr(ctx, x - 3, y - 3, w + 6, h + 6, 11); ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+  ctx.fillStyle = '#fff7e6'; rr(ctx, x, y, w, h, 8); ctx.fill();
+  ctx.restore();
+  ctx.save(); rr(ctx, x, y, w, h, 8); ctx.clip();
+  const ng = ctx.createLinearGradient(x, y, x + w, y);
+  ng.addColorStop(0, '#241463'); ng.addColorStop(0.6, '#3d1f9e'); ng.addColorStop(1, '#241463');
+  ctx.fillStyle = ng; ctx.fillRect(x, y, w, 17);
+  ctx.fillStyle = court.color; ctx.fillRect(x, y + 17, w, 2.5);
+  const nameStr = f.name.toUpperCase();
+  text(ctx, nameStr, x + w / 2, y + 9, fitSize(ctx, nameStr, w - 8, 13.5, 9.5), '#ffffff', 'center', 900, 0.1);
+  drawMotif(ctx, f.motif, x + 1, y + 19, 35, 24, f.court, f.artSeed);
+  text(ctx, `${court.name} ${'I'.repeat(f.rank + 1)}`, x + 18.5, y + 44.5, 7.5, PAL.darkText, 'center', 900, 0.2);
+  const kw = f.keyword.toUpperCase();
+  text(ctx, kw, x + 40, y + 27.5, fitSize(ctx, kw, w - 44, 14.5, 10), court.color, 'left', 900, 0.2);
+  const tag = i === 0 ? 'NEXT · NOW' : i === 1 ? 'THEN · IN 2T' : `#${i + 1} · IN ${i + 1}T`;
+  const faceNote = f.keyword === 'Sealed' ? 'IT FIZZLES' : f.keyword === 'Poisoned' ? 'WOUNDS HIM' : tag;
+  text(ctx, faceNote, x + 40, y + 41, fitSize(ctx, faceNote, w - 44, 11.5, 9),
+    hot ? '#d9043d' : PAL.darkText, 'left', 900, 0.2);
+  ctx.fillStyle = '#d9043d'; ctx.fillRect(x, y + h - 20, w / 2, 20);
+  ctx.fillStyle = '#0a9e7e'; ctx.fillRect(x + w / 2, y + h - 20, w / 2, 20);
+  const hisStr = f.keyword === 'Sealed' ? 'FIZZLE' : `−${f.king}`;
+  text(ctx, hisStr, x + w / 4 + (f.keyword === 'Sealed' ? 0 : 7), y + h - 9.5, f.keyword === 'Sealed' ? 14.5 : 20, '#ffffff', 'center', 900, 0);
+  if (f.keyword !== 'Sealed')
+    text(ctx, f.keyword === 'Poisoned' ? 'HIM' : 'HIS', x + 3, y + h - 15.5, 7.5, '#ffd7dc', 'left', 900, 0.4);
+  text(ctx, `${f.you}`, x + w * 0.75 - 7, y + h - 9.5, 20, '#ffffff', 'center', 900, 0);
+  text(ctx, 'YOURS', x + w - 4, y + h - 16, 7.5, '#b8fff0', 'right', 900, 0.6);
+  ctx.restore();
+  ctx.strokeStyle = '#191238'; ctx.lineWidth = 2.4; rr(ctx, x, y, w, h, 8); ctx.stroke();
+  if (selected) { ctx.strokeStyle = '#ffd23e'; ctx.lineWidth = 3.2; rr(ctx, x - 3, y - 3, w + 6, h + 6, 10); ctx.stroke(); }
+  zones.push({ x, y, w, h, action: 'inspect', data: card.uid, label: f.name });
 }
 function renderDuel(ctx, state, zones) {
   const king = KINGS[state.kingIndex];
   const comp = composition(state);
-  // title + hook
   panel(ctx, 0, 0, W, 22, 'rgba(27,20,70,0.97)');
   text(ctx, 'YOUR DISCARD PILE WEARS A CROWN', 10, 11.5, 16.5, PAL.bone, 'left', 900, 1.2);
   text(ctx, `${REGISTRY.length} SPELLS · 9 KINGS · 1 SHARED DECK · 6 KEYWORDS`, W - 10, 11.5, 14.5, PAL.amber, 'right', 900, 1);
@@ -302,8 +368,6 @@ function renderDuel(ctx, state, zones) {
   ctx.fillStyle = hg; ctx.fillRect(0, 22, W, 26);
   frame(ctx, 0, 22, W, 26, '#ffd7dc', 0.9, 1.6);
   text(ctx, 'EVERY CARD YOU PLAY, THE KING PLAYS BACK', W / 2, 35.5, 24, '#ffffff', 'center', 900, 1.3);
-
-  // field mat (centre) — smooth gradient arena floor with zone glow
   const mg = ctx.createLinearGradient(110, 50, 658, 362);
   mg.addColorStop(0, 'rgba(36,20,99,0.88)'); mg.addColorStop(0.5, 'rgba(59,31,158,0.82)');
   mg.addColorStop(1, 'rgba(20,60,110,0.88)');
@@ -311,119 +375,99 @@ function renderDuel(ctx, state, zones) {
   ctx.fillStyle = mg; rr(ctx, 110, 50, 548, 312, 14); ctx.fill(); ctx.restore();
   frame(ctx, 110, 50, 548, 312, PAL.amber, 0.95, 2.2);
   frame(ctx, 114, 54, 540, 304, '#8ff5ff', 0.35, 1.2);
-
-  // FULL-BODY duelists flanking the field, big and bright
-  drawHeroFull(ctx, 0, 50, 108, 312, { seed: 7 });
-  drawKingFull(ctx, 660, 50, 108, 312, { seed: 50 + state.kingIndex * 13, boss: king.boss });
+  flank(ctx, 0, 50, 108, 312, 0.028, () => drawHeroFull(ctx, 0, 50, 108, 312, { seed: 7 }));
+  flank(ctx, 660, 50, 108, 312, -0.028, () =>
+    drawKingFull(ctx, 660, 50, 108, 312, { seed: 50 + state.kingIndex * 13, boss: king.boss }));
   plate(ctx, 8, 340, 92, 20, '#0a9e7e', '#b8fff0');
   text(ctx, 'YOU · HERO', 54, 350.5, 13, '#ffffff', 'center', 900, 1);
   plate(ctx, 668, 340, 92, 20, '#d9043d', '#ffd7dc');
   text(ctx, `KING ${state.kingIndex + 1}/9${king.boss ? ' ★' : ''}`, 714, 350.5, 13, '#ffffff', 'center', 900, 1);
-
-  // King LP bar (top) + persistent lie bubble by his head
-  lpBar(ctx, 116, 54, 398, `KING LP ${Math.max(0, state.kingHp)}/${state.kingMaxHp}`, state.kingHp, state.kingMaxHp, '#ff2e4d', '#ff7a1f');
+  // Targeting arc FIRST, routed under the lie bubble — text plates stay on top.
+  if (state.lastDamage) {
+    if (state.lastDamage.target === 'king') targetingLine(ctx, 276, 146, 656, 124, '#17e6c8', 162);
+    else targetingLine(ctx, 656, 124, 112, 152, PAL.crimsonHot, 170);
+  }
+  lifeBar(ctx, 116, 54, 356, 20, `KING ${Math.max(0, state.kingHp)}/${state.kingMaxHp}`,
+    state.kingHp, state.kingMaxHp, '#ff2e4d', '#ff7a1f');
   if (state.flash) {
-    plate(ctx, 500, 54, 200, 40, '#d9043d', '#ffd7dc');
+    plate(ctx, 480, 54, 200, 34, '#d9043d', '#ffd7dc');
     const ft = state.flash.text;
-    let fs = 15; ctx.font = `900 ${fs}px "Arial Narrow","Noto Sans Condensed",sans-serif`;
-    while (fs > 9 && ctx.measureText(ft).width > 172) { fs -= 0.5; ctx.font = `900 ${fs}px "Arial Narrow","Noto Sans Condensed",sans-serif`; }
-    text(ctx, ft, 600, 68, fs, '#ffffff', 'center', 900, 0.3);
-    text(ctx, 'YOUR OWN SPELL, RETURNED', 600, 86, 11, '#ffd7dc', 'center', 900, 1);
+    text(ctx, ft, 580, 65.5, fitSize(ctx, ft, 186, 14.5, 9.5), '#ffffff', 'center', 900, 0.1);
+    text(ctx, 'YOUR OWN SPELL, RETURNED', 580, 80, 10.5, '#ffd7dc', 'center', 900, 0.8);
   } else if (state.claim) {
     const contra = state.claim.contradiction;
-    plate(ctx, 500, 54, 200, 40, contra ? '#fff7e6' : '#e6fdff', contra ? '#d9043d' : '#0a9e7e');
+    plate(ctx, 480, 54, 200, 34, contra ? '#fff7e6' : '#e6fdff', contra ? '#d9043d' : '#0a9e7e');
     ctx.fillStyle = contra ? '#fff7e6' : '#e6fdff';
-    ctx.beginPath(); ctx.moveTo(696, 66); ctx.lineTo(728, 58); ctx.lineTo(698, 82); ctx.closePath(); ctx.fill();
-    const claimStr = `💬 ${state.claim.text.replace('KING CLAIMS NEXT:', 'KING: NEXT').replace('KING CLAIMS:', 'KING:')}`;
-    let cs2 = 13.5; ctx.font = `900 ${cs2}px "Arial Narrow","Noto Sans Condensed",sans-serif`;
-    while (cs2 > 9.5 && ctx.measureText(claimStr).width > 170) { cs2 -= 0.5; ctx.font = `900 ${cs2}px "Arial Narrow","Noto Sans Condensed",sans-serif`; }
-    text(ctx, claimStr, 600, 67, cs2, PAL.darkText, 'center', 900, 0.3);
+    ctx.beginPath(); ctx.moveTo(676, 62); ctx.lineTo(706, 56); ctx.lineTo(678, 78); ctx.closePath(); ctx.fill();
+    const claimStr = `KING: “${state.claim.text.replace(/^KING CLAIMS( NEXT)?: /, '')}”`;
+    text(ctx, claimStr, 580, 65.5, fitSize(ctx, claimStr, 186, 14, 9.5), PAL.darkText, 'center', 900, 0.1);
     text(ctx, contra ? '⚠ LIE — INVERT IT! LABEL IS TRUE' : 'TRUE — LABEL AGREES',
-      600, 84, 11, contra ? '#d9043d' : '#0a8a6e', 'center', 900, 0.6);
+      580, 80, 10.5, contra ? '#d9043d' : '#0a8a6e', 'center', 900, 0.4);
   }
-
-  // ---- KING MONSTER ZONE (top row) + deck zone + crowned graveyard ----
-  text(ctx, 'KING MONSTER ZONE — YOUR SPENT SPELLS', 204, 80, 10.5, '#ff8ab5', 'left', 900, 1);
+  rowLabel(ctx, 116, 76, 356, 'KING FAMILIAR ROW — YOUR SPENT SPELLS', '#ff8ab5');
   for (let i = 0; i < 5; i++)
-    monsterSlot(ctx, zones, 204 + i * 73, 86, 68, 48, state.fieldKing[i], true);
-  // deck zone (open count)
-  plate(ctx, 116, 86, 82, 48, '#fff7e6', '#2547e8');
-  drawSigilCard(ctx, 121, 91, 27, 38, '#00b7ff', '', 'tide');
-  text(ctx, 'DECK', 174, 98, 13, PAL.darkText, 'center', 900, 1.4);
-  text(ctx, `${state.deck.length}`, 174, 115, 21, '#2547e8', 'center', 900, 0);
-  text(ctx, `OPEN /${comp.total}`, 174, 127, 9, PAL.darkText, 'center', 900, 0.6);
-  // graveyard: crowned discard pile, big
-  plate(ctx, 570, 86, 82, 48, '#2a1e5e', PAL.amber);
-  drawCrownPile(ctx, 588, 115, 22, state.discard.length);
-  text(ctx, 'GRAVE', 628, 100, 11, PAL.amber, 'center', 900, 0.6);
-  text(ctx, `${state.discard.length}`, 628, 118, 20, '#ffffff', 'center', 900, 0);
-
-  // ---- SPELL / TRAP ROW = INHERITANCE QUEUE (the hook, centre) ----
-  text(ctx, 'SPELL / TRAP ROW = INHERITANCE QUEUE — HE INHERITS FROM THE LEFT', 130, 141, 11, PAL.amber, 'left', 900, 0.8);
-  text(ctx, comp.threats ? `⚠ ${comp.threats} CAST-BACK ≥5` : 'NO HEAVY CAST-BACK', 638, 141, 11.5,
-    comp.threats ? '#ff8ab5' : '#7df0d4', 'right', 900, 0.8);
-  const qx = 130, qy = 146, qw = 96, qh = 62, qgap = 7;
+    familiarSlot(ctx, zones, 196 + i * 71, 90, 66, 36, state.fieldKing[i], true);
+  plate(ctx, 116, 90, 74, 36, '#fff7e6', '#2547e8');
+  drawSigilCard(ctx, 120, 94, 20, 28, '#00b7ff', '', 'tide');
+  text(ctx, `DECK ${state.deck.length}`, 166, 103, 14.5, '#2547e8', 'center', 900, 0.4);
+  text(ctx, `OPEN /${comp.total}`, 166, 117, 9.5, PAL.darkText, 'center', 900, 0.4);
+  // crown discard dropped 14px so the bubble above never covers it
+  plate(ctx, 552, 104, 100, 36, '#2a1e5e', PAL.amber);
+  text(ctx, 'CROWN DISCARD', 602, 112.5, 10.5, PAL.amber, 'center', 900, 0.6);
+  drawCrownPile(ctx, 574, 129, 12, state.discard.length);
+  text(ctx, `${state.discard.length}`, 620, 130, 18, '#ffffff', 'center', 900, 0);
+  rowLabel(ctx, 116, 129, 430, 'INHERITANCE ROW — HE INHERITS FROM THE LEFT', PAL.amber,
+    comp.threats ? `⚠ ${comp.threats} CAST-BACK ≥5` : 'NO HEAVY CAST-BACK',
+    comp.threats ? '#ff8ab5' : '#7df0d4');
+  const qx = 117, qy = 150, qw = 102, qh = 68, qgap = 6;
   for (let i = 0; i < 5; i++) {
     const x = qx + i * (qw + qgap);
     const card = state.queue[i];
     if (!card) {
-      ctx.save(); ctx.fillStyle = 'rgba(247,236,210,0.18)'; rr(ctx, x, qy, qw, qh, 9); ctx.fill();
+      ctx.save(); ctx.fillStyle = 'rgba(247,236,210,0.18)'; rr(ctx, x, qy, qw, qh, 8); ctx.fill();
       ctx.setLineDash([5, 4]); ctx.strokeStyle = 'rgba(255,246,218,0.85)'; ctx.lineWidth = 1.8;
-      rr(ctx, x, qy, qw, qh, 9); ctx.stroke(); ctx.restore();
-      text(ctx, '♛', x + qw / 2, qy + 24, 24, PAL.bone, 'center', 900, 0);
-      text(ctx, 'HE STARVES', x + qw / 2, qy + 46, 12.5, PAL.bone, 'center', 900, 1);
+      rr(ctx, x, qy, qw, qh, 8); ctx.stroke(); ctx.restore();
+      text(ctx, '♛', x + qw / 2, qy + 26, 26, PAL.bone, 'center', 900, 0);
+      text(ctx, 'HE STARVES', x + qw / 2, qy + 52, 13, PAL.bone, 'center', 900, 1);
       continue;
     }
-    const f = formById(card.formId);
-    const hot = f.king >= 5 && f.keyword !== 'Poisoned' && f.keyword !== 'Sealed';
-    if (hot) {
-      ctx.save(); ctx.shadowColor = PAL.crimson; ctx.shadowBlur = 16;
-      ctx.fillStyle = 'rgba(227,59,78,0.55)'; rr(ctx, x - 3, qy - 3, qw + 6, qh + 6, 11); ctx.fill(); ctx.restore();
-    }
-    drawCard(ctx, f, x, qy, qw, qh, { selected: state.selectedUid === card.uid });
-    const tag = i === 0 ? 'NEXT' : i === 1 ? 'THEN' : `#${i + 1}`;
-    const face = f.keyword === 'Sealed' ? 'FIZZLES' : f.keyword === 'Poisoned' ? `−${f.king} TO HIM` : `· IN ${i + 1}T −${f.king}`;
-    plate(ctx, x - 2, qy + qh - 15, qw + 4, 17, hot ? '#d9043d' : '#fff7e6', hot ? '#ffd7dc' : courtOf(f.court).color);
-    text(ctx, `${tag} ${face}`, x + qw / 2, qy + qh - 6.5, 13.5, hot ? '#ffffff' : PAL.darkText, 'center', 900, 0.3);
-    zones.push({ x, y: qy, w: qw, h: qh, action: 'inspect', data: card.uid, label: f.name });
+    queueTile(ctx, zones, x, qy, qw, qh, card, i, state.selectedUid === card.uid);
     if (i < 4 && state.queue[i + 1]) {
-      const same = formById(state.queue[i + 1].formId).court === f.court;
-      text(ctx, '›', x + qw + qgap / 2, qy + qh / 2 - 8, 18, same ? '#e0b3ff' : PAL.bone, 'center', 900, 0);
-      if (same) text(ctx, 'ECHO', x + qw + qgap / 2, qy + qh + 7, 8.5, '#e0b3ff', 'center', 900, 0.4);
+      const same = formById(state.queue[i + 1].formId).court === formById(card.formId).court;
+      text(ctx, '›', x + qw + qgap / 2, qy + 30, 16, same ? '#e0b3ff' : PAL.bone, 'center', 900, 0);
+      if (same) text(ctx, '◎', x + qw + qgap / 2, qy + 46, 11, '#e0b3ff', 'center', 900, 0);
     }
   }
-
-  // ---- phase indicator (centre) + turn counter ----
-  const phases = ['DRAW', 'MAIN', 'CAST-BACK', 'END'];
-  text(ctx, `TURN ${state.turn}`, 130, 221, 15, PAL.bone, 'left', 900, 1);
-  phases.forEach((ph, i) => {
-    const x = 212 + i * 92, active = state.phase === ph;
-    plate(ctx, x, 212, 86, 18, active ? '#ffc21f' : 'rgba(29,20,70,0.9)', active ? '#fff7e6' : '#8ff5ff');
-    text(ctx, ph, x + 43, 221.5, 13, active ? PAL.darkText : PAL.dim, 'center', 900, 1);
-  });
-  text(ctx, `CASTS ${state.castsLeft}/3`, 638, 221, 14, '#7df0d4', 'right', 900, 0.8);
-
-  // ---- YOUR MONSTER ZONE (bottom row) + sealed vault + open composition ----
-  text(ctx, 'YOUR MONSTER ZONE — CAST FAMILIARS', 204, 238, 10.5, '#7df0d4', 'left', 900, 1);
+  text(ctx, `TURN ${state.turn}`, 116, 231.5, 14.5, PAL.bone, 'left', 900, 0.8);
+  for (const [ph, x, w] of [['MAIN', 170, 70], ['CAST-BACK', 528, 86]]) {
+    const active = state.phase === ph;
+    plate(ctx, x, 222, w, 18, active ? '#ffc21f' : 'rgba(29,20,70,0.9)', active ? '#fff7e6' : '#8ff5ff');
+    text(ctx, ph, x + w / 2, 231.5, 12.5, active ? PAL.darkText : PAL.dim, 'center', 900, 0.8);
+  }
+  if (state.lastDamage) {
+    const toKing = state.lastDamage.target === 'king';
+    plate(ctx, 248, 220, 272, 22, '#1d1446', toKing ? '#17e6c8' : PAL.crimson);
+    text(ctx, `−${state.lastDamage.amount}`, 292, 231.5, 21, toKing ? '#7df0d4' : '#ff2e4d', 'center', 900, 0);
+    const dl = state.lastDamage.label;
+    text(ctx, dl, 322, 231.5, fitSize(ctx, dl, 186, 14.5, 10), '#ffffff', 'left', 900, 0.3);
+  }
+  rowLabel(ctx, 116, 244, 536, 'YOUR FAMILIAR ROW — CAST FAMILIARS', '#7df0d4',
+    `CASTS ${state.castsLeft}/3`, '#7df0d4');
   for (let i = 0; i < 5; i++)
-    monsterSlot(ctx, zones, 204 + i * 73, 244, 68, 48, state.fieldYou[i], false);
-  const sealedN = [...state.queue, ...state.discard, ...state.hand]
-    .filter((c) => formById(c.formId).keyword === 'Sealed').length;
-  plate(ctx, 116, 244, 82, 48, '#e6fdff', '#0a9e7e');
-  text(ctx, '▣ SEALED', 157, 256, 12.5, '#0a8a6e', 'center', 900, 0.8);
-  text(ctx, `${sealedN} VAULT`, 157, 274, 16, PAL.darkText, 'center', 900, 0.6);
-  text(ctx, 'HE CAN’T CAST', 157, 287, 9, PAL.darkText, 'center', 900, 0.6);
-  plate(ctx, 570, 244, 82, 48, '#1d1446', PAL.amber);
+    familiarSlot(ctx, zones, 196 + i * 71, 258, 66, 36, state.fieldYou[i], false);
+  const sealedN = state.queue.filter((c) => formById(c.formId).keyword === 'Sealed').length;
+  plate(ctx, 116, 258, 74, 36, '#e6fdff', '#0a9e7e');
+  text(ctx, '▣ SEALED', 153, 267, 11.5, '#0a8a6e', 'center', 900, 0.6);
+  text(ctx, `${sealedN} VAULT`, 153, 280.5, 15.5, PAL.darkText, 'center', 900, 0.4);
+  text(ctx, 'QUEUE ONLY', 153, 290.5, 8, PAL.darkText, 'center', 900, 0.4);
+  plate(ctx, 552, 258, 100, 36, '#1d1446', PAL.amber);
   COURTS.forEach((c, i) => {
-    text(ctx, `${c.name.slice(0, 2)} ${comp.byCourt[c.id]}`, 582 + (i % 2) * 40, 256 + Math.floor(i / 2) * 16,
-      12, c.glow, 'left', 900, 0.4);
+    text(ctx, `${c.name.slice(0, 2)} ${comp.byCourt[c.id]}`, 558 + i * 23, 269, 10.5, c.glow, 'left', 900, 0.1);
   });
-  text(ctx, `OPEN ${comp.total}/20`, 611, 287, 10, PAL.bone, 'center', 900, 0.6);
-
-  // ---- NEXT / THEN strip, huge ----
+  text(ctx, `OPEN ${comp.total}/20`, 602, 284, 11, PAL.bone, 'center', 900, 0.6);
   const nxt = state.queue[0] ? formById(state.queue[0].formId) : null;
   const then = state.queue[1] ? formById(state.queue[1].formId) : null;
-  plate(ctx, 116, 296, 536, 24, '#1d1446', PAL.crimson);
+  plate(ctx, 116, 297, 536, 23, '#1d1446', PAL.crimson);
   const faceLabel = (f) => f.keyword === 'Sealed' ? 'IT FIZZLES' : f.keyword === 'Poisoned' ? `−${f.king} TO HIM` : `−${f.king}`;
   const nextStr = nxt ? `NEXT HE PLAYS: YOUR ${nxt.name.toUpperCase()} ${faceLabel(nxt)}` : 'NEXT HE PLAYS: NOTHING — CAST FREELY';
   const thenStr = then ? `THEN: ${then.name.toUpperCase()} ${faceLabel(then)}` : '';
@@ -431,10 +475,8 @@ function renderDuel(ctx, state, zones) {
   const ntW = () => { ctx.font = `900 ${ntSize}px "Arial Narrow","Noto Sans Condensed",sans-serif`;
     return ctx.measureText(nextStr).width + (thenStr ? ctx.measureText(thenStr).width + 22 : 0); };
   while (ntSize > 12 && ntW() > 516) ntSize -= 0.5;
-  text(ctx, nextStr, 124, 308.5, ntSize, '#ff8ab5', 'left', 900, 0.3);
-  if (thenStr) text(ctx, thenStr, 644, 308.5, ntSize, PAL.amber, 'right', 900, 0.3);
-
-  // ---- PLAN strip + inspector with edict attribution ----
+  text(ctx, nextStr, 124, 309, ntSize, '#ff8ab5', 'left', 900, 0.3);
+  if (thenStr) text(ctx, thenStr, 644, 309, ntSize, PAL.amber, 'right', 900, 0.3);
   const plan = planBest(state);
   const shortName = (n) => {
     const parts = n.toUpperCase().replace('THE ', '').split(' ');
@@ -442,41 +484,23 @@ function renderDuel(ctx, state, zones) {
     const second = parts[1] ? ' ' + (parts[1].length > 5 ? parts[1].slice(0, 4) + '.' : parts[1]) : '';
     return parts[0] + second + rank;
   };
-  plate(ctx, 116, 322, 264, 18, '#fff7e6', '#0a9e7e');
+  plate(ctx, 116, 323, 264, 17, '#fff7e6', '#0a9e7e');
   const planStr = plan.seq.length
     ? `PLAN ▸ ${plan.seq.slice(0, 3).map((c) => shortName(formById(c.formId).name)).join(' → ') + (plan.seq.length > 3 ? ' →…' : '')} ${plan.score >= 0 ? '+' : ''}${plan.score.toFixed(0)}`
     : 'PLAN ▸ END TURN — LET HIM INHERIT JUNK';
-  let ps = 12.5; ctx.font = `900 ${ps}px "Arial Narrow","Noto Sans Condensed",sans-serif`;
-  while (ps > 8.5 && ctx.measureText(planStr).width > 216) { ps -= 0.5; ctx.font = `900 ${ps}px "Arial Narrow","Noto Sans Condensed",sans-serif`; }
-  text(ctx, planStr, 248, 331.5, ps, PAL.darkText, 'center', 900, 0.3);
+  text(ctx, planStr, 248, 332, fitSize(ctx, planStr, 248, 12.5, 8.5), PAL.darkText, 'center', 900, 0.2);
   const inspUid = state.hoverUid ?? state.selectedUid;
   const insp = [...state.hand, ...state.queue].find((c) => c.uid === inspUid) ?? state.hand[0];
-  plate(ctx, 388, 322, 264, 18, '#1d1446', PAL.amber);
+  plate(ctx, 388, 323, 264, 17, '#1d1446', PAL.amber);
   if (insp) {
     const f = formById(insp.formId);
     const ed = state.edicts[0];
     const edNote = ed ? (f.keyword === 'Heavy' && ed.apply === 'heavy' ? '+2 HEAVY CROWN' : ed.name.replace('EDICT: ', '')) : 'NO EDICT';
     const inspStr = `INSPECT ${f.name.toUpperCase()} ${f.keyword.toUpperCase()} ${f.you}/−${f.king} · ${edNote}`;
-    let is2 = 12; ctx.font = `900 ${is2}px "Arial Narrow","Noto Sans Condensed",sans-serif`;
-    while (is2 > 8.5 && ctx.measureText(inspStr).width > 228) { is2 -= 0.5; ctx.font = `900 ${is2}px "Arial Narrow","Noto Sans Condensed",sans-serif`; }
-    text(ctx, inspStr, 520, 331.5, is2, PAL.amber, 'center', 900, 0.3);
+    text(ctx, inspStr, 520, 332, fitSize(ctx, inspStr, 248, 12, 8.5), PAL.amber, 'center', 900, 0.2);
   }
-  // your LP bar (bottom of the field)
-  lpBar(ctx, 116, 342, 536, `YOUR LP ${Math.max(0, state.hp)}/${PLAYER_MAX_HP} · ● ${state.coins} COIN`,
+  lifeBar(ctx, 116, 343, 536, 18, `YOU ${Math.max(0, state.hp)}/${PLAYER_MAX_HP} · ●${state.coins}`,
     state.hp, PLAYER_MAX_HP, '#0a9e7e', '#17e6c8');
-
-  // targeting line + giant damage number
-  if (state.lastDamage) {
-    const toKing = state.lastDamage.target === 'king';
-    if (toKing) targetingLine(ctx, 384, 150, 668, 132, '#17e6c8');
-    else targetingLine(ctx, 668, 132, 100, 150, PAL.crimsonHot);
-    const dx = toKing ? 714 : 54;
-    text(ctx, `−${state.lastDamage.amount}`, dx, 168, 46, toKing ? '#7df0d4' : '#ff2e4d', 'center', 900, 0);
-    plate(ctx, dx - 48, 192, 96, 16, '#1d1446', toKing ? '#17e6c8' : PAL.crimson);
-    text(ctx, state.lastDamage.label, dx, 200.5, 10.5, '#ffffff', 'center', 900, 0.4);
-  }
-
-  // ---- bottom row: duel log (coloured) | hand fan | chain + buttons ----
   panel(ctx, 4, 366, 156, 110);
   text(ctx, 'DUEL LOG', 12, 377, 12, PAL.amber, 'left', 900, 1.4);
   const logLines = [];
@@ -491,7 +515,6 @@ function renderDuel(ctx, state, zones) {
   logLines.slice(-7).forEach((e, i) => {
     text(ctx, e.ln, 12, 390 + i * 12.5, 10, LOG_COLORS[e.kind] ?? PAL.bone, 'left', 700, 0.2);
   });
-  // hand fan, curved
   const n = state.hand.length;
   state.hand.forEach((card, i) => {
     const f = formById(card.formId);
@@ -504,28 +527,25 @@ function renderDuel(ctx, state, zones) {
     ctx.restore();
     zones.push({ x: cxp - 38, y: cyp - 50, w: 76, h: 100, action: 'cast', data: card.uid, label: f.name });
   });
-  plate(ctx, 462, 363, 140, 15, '#1d1446', '#17e6c8');
-  text(ctx, 'YOUR HAND — CLICK TO CAST', 532, 371, 10.5, '#7df0d4', 'center', 900, 0.6);
-
+  plate(ctx, 470, 363, 128, 15, '#1d1446', '#17e6c8');
+  text(ctx, 'YOUR HAND', 534, 371, 11.5, '#7df0d4', 'center', 900, 1.2);
   panel(ctx, 608, 366, 156, 110);
-  text(ctx, 'CHAIN / RESOLVE', 616, 377, 12, PAL.amber, 'left', 900, 1);
+  text(ctx, 'ECHO STACK', 616, 377, 12, PAL.amber, 'left', 900, 1);
   (state.chain ?? []).slice(0, 2).forEach((c, i) => {
-    let cs = 10.5; ctx.font = `800 ${cs}px "Arial Narrow","Noto Sans Condensed",sans-serif`;
-    while (cs > 7.5 && ctx.measureText(c.text).width > 126) { cs -= 0.5; ctx.font = `800 ${cs}px "Arial Narrow","Noto Sans Condensed",sans-serif`; }
-    text(ctx, c.text, 616, 391 + i * 13, cs, LOG_COLORS[c.kind] ?? PAL.bone, 'left', 800, 0.2);
+    text(ctx, c.text, 616, 391 + i * 13, fitSize(ctx, c.text, 140, 10.5, 7.5),
+      LOG_COLORS[c.kind] ?? PAL.bone, 'left', 800, 0.1);
   });
-  text(ctx, 'PROMPT:', 616, 421, 10.5, PAL.dim, 'left', 900, 0.8);
-  [['ALWAYS', 'always'], ['SOME', 'sometimes'], ['NEVER', 'never']].forEach(([lab, val], i) => {
-    button(ctx, zones, 662 + i * 33, 413, 31, 16, lab, 'chain', val,
-      { mint: state.chainPrompt === val, size: 9 });
-  });
+  const promptStr = state.phase === 'CAST-BACK' && state.castsLeft >= 3
+    ? 'PROMPT: HE INHERITED — CAST'
+    : state.castsLeft > 0 ? 'PROMPT: CAST OR END TURN' : 'PROMPT: END TURN';
+  text(ctx, promptStr, 616, 421, fitSize(ctx, promptStr, 140, 11, 8.5), '#7df0d4', 'left', 900, 0.3);
   if (state.toasts.length) {
     const t = state.toasts[state.toasts.length - 1];
     plate(ctx, 614, 431, 144, 16, '#f0b84a', PAL.crimson);
-    let ts = 11.5; const tt = `● ${t.text.toUpperCase()}`;
-    ctx.font = `900 ${ts}px "Arial Narrow","Noto Sans Condensed",sans-serif`;
-    while (ts > 8 && ctx.measureText(tt).width > 122) { ts -= 0.5; ctx.font = `900 ${ts}px "Arial Narrow","Noto Sans Condensed",sans-serif`; }
-    text(ctx, tt, 686, 439.5, ts, PAL.darkText, 'center', 900, 0.3);
+    const tt = `● ${t.text.toUpperCase()}`;
+    text(ctx, tt, 686, 439.5, fitSize(ctx, tt, 132, 11.5, 8), PAL.darkText, 'center', 900, 0.2);
+  } else {
+    text(ctx, 'KEYS 1-5 CAST · SPACE ENDS', 616, 439.5, 10, PAL.dim, 'left', 800, 0.4);
   }
   button(ctx, zones, 614, 450, 144, 21, 'END TURN ▸ HE INHERITS', 'end-turn', null, { hot: true, size: 11.5 });
 }

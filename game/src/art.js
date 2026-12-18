@@ -1220,7 +1220,7 @@ export function drawKingFull(ctx, x, y, w, h, opts = {}) { drawFullBody(ctx, x, 
 export function drawHeroFull(ctx, x, y, w, h, opts = {}) { drawFullBody(ctx, x, y, w, h, false, opts); }
 
 // The crowned discard pile: a fanned stack of spent cards wearing a big gold
-// crown — the graveyard zone, drawn smooth with soft shadow.
+// crown — the crown-discard zone, drawn smooth with soft shadow.
 export function drawCrownPile(ctx, cx, cy, s, count) {
   ctx.save();
   const cols = ['#ff5a1f', '#00b7ff', '#b45cff', '#ffb400', '#17e6c8'];
@@ -1259,14 +1259,15 @@ export function drawCrownPile(ctx, cx, cy, s, count) {
   ctx.restore();
 }
 
-export function targetingLine(ctx, x1, y1, x2, y2, color = PAL.crimsonHot) {
+export function targetingLine(ctx, x1, y1, x2, y2, color = PAL.crimsonHot, ctrlY = null) {
+  const cy = ctrlY ?? Math.min(y1, y2) - 34;
   ctx.save();
   ctx.strokeStyle = '#fff3a8'; ctx.lineWidth = 7; ctx.setLineDash([8, 5]); ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(x1, y1);
-  ctx.quadraticCurveTo((x1 + x2) / 2, Math.min(y1, y2) - 34, x2, y2); ctx.stroke();
+  ctx.quadraticCurveTo((x1 + x2) / 2, cy, x2, y2); ctx.stroke();
   ctx.strokeStyle = color; ctx.lineWidth = 4;
   ctx.beginPath(); ctx.moveTo(x1, y1);
-  ctx.quadraticCurveTo((x1 + x2) / 2, Math.min(y1, y2) - 34, x2, y2); ctx.stroke();
+  ctx.quadraticCurveTo((x1 + x2) / 2, cy, x2, y2); ctx.stroke();
   ctx.setLineDash([]);
   star(ctx, x2, y2, 9, color);
   ctx.restore();

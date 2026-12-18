@@ -21,9 +21,11 @@ hands, or poison it so it wounds him instead.
 - **6 keywords**: Sealed (he cannot cast it), Poisoned (it wounds him), Anchor
   (holds the queue a turn), Free (doesn't count toward 3 casts), Heavy (+4 buried
   behind 2+ cards), Echo (repeats beside its own court).
-- **The queue is public information**: every card carries a pinned label —
-  "#2 HE CASTS THIS / IN 2 TURNS −13" — plus NEXT/THEN, open deck composition per
-  court/rank, and the exact count of heavy (≥5) cast-backs waiting. No memory burden.
+- **The queue is public information**: every queue tile is a landscape label —
+  full name, keyword, countdown ("THEN · IN 2T"), and both face numbers big
+  (his −13 crimson, your 14 mint) — plus a NEXT/THEN strip, open deck
+  composition per court/rank, and the exact count of heavy (≥5) cast-backs
+  waiting. No memory burden.
 - **The King lies, and lies invert exactly**: he announces the next card ("A
   HARMLESS SHIELD"); a false claim is always the precise opposite of the truth and
   contradicts the pinned queue label, highlighted crimson. Read the label, invert
@@ -41,16 +43,18 @@ hands, or poison it so it wounds him instead.
   strip ("INSPECT GRAVE METEOR II HEAVY 14/−13 · +2 HEAVY CROWN") — no hidden
   maths. Open deck composition, threat count, coloured duel log and coin
   toasts stay pinned on the table.
-- **Duel field (v4)**: two facing fields — the King's monster zone on top
-  (your spent spells, returned as familiars), the spell/trap row in the middle
-  is the Inheritance Queue with NEXT/THEN countdown ribbons, your monster zone
-  below (familiars summoned by your casts; a cast-back moves its token to his
-  zone). Crowned graveyard pile, open deck count (7 + 5 hand + 5 queue + 3
-  grave = 20, always), sealed vault, giant LP bars top and bottom, phase pills
-  (DRAW / MAIN / CAST-BACK / END) with turn counter, curved hand fan, chain /
-  resolve stack with an always/sometimes/never response prompt, targeting
-  line, giant damage numbers, and the King's lie in a persistent speech
-  bubble beside his head. Layout principles only — every character, card and
+- **Duel field (v4.1)**: two facing fields — the King's familiar row on top
+  (your spent spells, returned as familiars), the inheritance row in the
+  middle is the Inheritance Queue as landscape tiles, your familiar row below
+  (familiars summoned by your casts; a cast-back moves its token to his row).
+  Crown-discard pile, open deck count (7 + 5 hand + 5 queue + 3 discard = 20,
+  always), sealed vault counting sealed cards in the queue only, LIFE bars
+  top and bottom ("KING 27/38"), a MAIN / CAST-BACK phase track with turn
+  counter (cast-back stays lit until your next cast), curved hand fan, echo
+  stack with a live PROMPT line, targeting arc routed under the lie bubble,
+  a centre-field damage badge, and the King's lie in a speech bubble beside
+  his head. The cast-back flash and damage badge expire on your next action
+  or after a few seconds. Layout principles only — every character, card and
   emblem is original procedural art.
 - **9 Kings, boss every third**, the last casts two cards a turn. You start at 40
   life; the Kings run 34/38/60/52/56/82/64/74/104 life and his face hits at 90%
