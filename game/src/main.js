@@ -27,7 +27,6 @@ function stageDuelBase() {
   state.kingIndex = 1; state.kingMaxHp = KINGS[1].hp; state.kingHp = 27; state.hp = 34;
   state.coins = 9; state.turn = 4; state.castsLeft = 2;
   state.edicts = [{ id: 'heavy-crown', name: 'EDICT: HEAVY CROWN', text: 'Heavy cards hit +2 more when buried.', apply: 'heavy' }];
-  // 7 deck + 5 hand + 5 queue + 3 discard = the full 20-card shared deck, open
   state.deck = Array.from({ length: 7 }, (_, i) => card(['Salt Confetti', 'Widow Bell II', 'Iron Psalm', 'Funeral Coin III'][i % 4], ['tide', 'thorn', 'gilt', 'ember'][i % 4]));
   state.discard = [card('Candle Tax', 'ember'), card('Funeral Coin', 'gilt'), card('Moth Confession', 'tide')];
   state.phase = 'MAIN';
@@ -41,7 +40,6 @@ function stageDuelBase() {
   log(state, 'PLAN: bury heavy, seal rest.', 'amber');
 }
 
-// Shot 1 — THE DECISION: Meteor at queue #2, pinned label, lying King, PLAN strip.
 function stageShot1() {
   stageDuelBase();
   state.shotMode = 1; // toast suppressed in render so INSPECT + edict lines show
@@ -59,13 +57,10 @@ function stageShot1() {
   state.toasts = [{ text: '+2 coin · buried behind junk', kind: 'coin', t: 0 }];
   state.stats = { dealt: 23, ownCastBack: 2, ownDamageTaken: 5, buried: 1, kingsKilled: 1, liesRead: 1 };
 }
-// Shot 2 — THE CONSEQUENCE: he casts your buried Meteor II back for −13 (90% face).
 function stageShot2() {
   stageDuelBase();
   state.shotMode = 2;
   state.hp = 21; state.kingHp = 18; state.turn = 6; state.castsLeft = 3;
-  // Queue refilled to 5 after his cast-back; the Meteor joins the discard.
-  // Open composition stays sim-true: 6 deck + 5 hand + 5 queue + 4 discard = 20.
   state.deck = state.deck.slice(0, 6);
   state.discard = [...state.discard, card('Grave Meteor II', 'ember')];
   state.phase = 'CAST-BACK';
@@ -87,11 +82,9 @@ function stageShot2() {
   log(state, '+1 coin · survived it.', 'amber');
   state.stats = { dealt: 47, ownCastBack: 3, ownDamageTaken: 19, buried: 2, kingsKilled: 1, liesRead: 2 };
 }
-// Shot 3 — THE SCALE: codex grid over the full 288-form registry.
 function stageShot3() {
   state.screen = 'codex'; state.codexCourt = 'all'; state.codexRank = 'all';
 }
-// Bot plays a full run with the PLAN solver; used for the audit shot + tests.
 export function autoPlay(runSeed, reckless = false) {
   const s = newRun(runSeed);
   startPacks(s);
@@ -130,7 +123,6 @@ function auditRows(s) {
     ],
   };
 }
-// Shot 4 — THE AUDIT: a real simulated win and a real simulated loss, side by side.
 function stageShot4() {
   let win = null, loss = null;
   for (let i = 0; i < 400 && (!win || !loss); i++) {
@@ -190,11 +182,14 @@ canvas.addEventListener('click', (ev) => {
     case 'reveal': if (revealNode(state, z.data)) sfx.coin(); break;
     case 'node': chooseNode(state, z.data); sfx.bell(); break;
     case 'cast':
-      state.selectedUid = z.data;
+      state.selectedUid = z.data; state.kingPick = null;
       if (castCard(state, z.data)) sfx.cast();
       break;
-    case 'inspect': state.selectedUid = z.data; break;
-    case 'inspect-form': break;
+    case 'inspect': state.selectedUid = z.data; state.kingPick = null; break;
+    case 'roster-hero': state.heroPick = z.data; sfx.coin(); break;
+    case 'roster-king': state.kingPick = z.data; state.selectedUid = null; sfx.bell(); break;
+    case 'inspect-form': state.codexInspect = z.data; sfx.coin(); break;
+    case 'codex-inspect-close': state.codexInspect = null; break;
     case 'plan-cast': { // cast the exact PLAN sequence the strip advertises
       const plan = planBest(state);
       let castAny = false;

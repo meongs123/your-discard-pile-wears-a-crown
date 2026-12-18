@@ -104,19 +104,22 @@ deterministically with `?shot=1..4&seed=20261218` (see `shots.json`).
 Entered in [make.fun best-card-game-20261218-0000](https://make.fun/bounty/best-card-game-20261218-0000).
 MIT licensed.
 
-## v5 full-board layout
+## v6 roster layout
 
-The duel screen is one full board at 768×480: navy title strip (288 SPELLS ·
-9 KINGS · 1 SHARED DECK · 6 KEYWORDS) over a hot-pink headline, full-body
-blue hero with a cyan orb on the left and the pale-lavender King in a gold
-crown holding a star card on the right (YOU · HERO / KING n/9 badges), the
-board centre (KING life bar, claim bubble, King familiar row with deck and
-crown discard, inheritance row of 5 forecast cards with keyword + HIS/YOURS
-badges, turn/action strip, your familiar row with sealed vault and open
-composition, NEXT/THEN ticker, PLAN + INSPECT, YOU life bar), and DUEL LOG |
-angled glossy hand | ECHO STACK + END TURN along the foot. Every screen
-(title, packs, node, draft, codex, audit) wears the same chrome and palette:
-midnight `#101044`, navy `#141C69`, royal `#145DE4`, cyan `#00E9FF`,
-turquoise `#11D6C4`, hot pink `#FA168D`, red `#E92345`, gold `#FFD82E`,
-cream `#FFF8D9`, violet `#8129F2`, green `#00B989`. All numbers are read
+The duel screen follows the roster pakem at 768×480: navy title strip
+(288 SPELLS · 9 KINGS · 1 SHARED DECK · 6 KEYWORDS) over a hot-pink
+headline, a HEROES rail of 7 selectable portraits (blue/gold frames; picking
+one re-skins the big hero) and a KINGS rail with the other 8 Kings
+(magenta/gold; picking one inspects him). Between the rails stand the big
+hero — blue/gold/white armour, crystal tiara, spiky blue-cyan hair, raised
+crystal sceptre — and the King — white robe with red lining and gold
+embroidery, tall jagged gold crown, long white-lavender hair, raised gold
+sceptre — both smooth layered-bezier originals. Centre board: KING life bar
++ claim/LIE bubble, familiar rows, inheritance row of 5 forecast cards
+(keyword, countdown, HIS/YOURS faces), turn strip, NEXT/THEN, PLAN/INSPECT,
+YOU life bar; foot: DUEL LOG | angled hand | ECHO STACK + END TURN, over the
+footer DIFFERENT HEROES · 9 UNIQUE KINGS · STRATEGIZE · INHERIT · SURVIVE.
+Palette: navy `#101445`, indigo `#24216E`, royal `#1164E8`, cyan `#00E8F6`,
+turquoise `#0DCBB7`, magenta `#F32496`, crimson `#E51D43`, violet `#8129E8`,
+gold `#FFD42A`, cream `#FFF7DC`, emerald `#05A77E`. All numbers are read
 from live simulation state; mechanics and balance are unchanged.
