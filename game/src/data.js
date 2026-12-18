@@ -6,10 +6,10 @@
 import { hashStr } from './rng.js';
 
 export const COURTS = [
-  { id: 'ember', name: 'EMBER', color: '#e33b4e', glow: '#ff7a5c', verb: 'burns +2 next turn' },
+  { id: 'ember', name: 'EMBER', color: '#e33b4e', glow: '#ff7a5c', verb: 'burns +1 more' },
   { id: 'tide', name: 'TIDE', color: '#2fd6b5', glow: '#8ff5dd', verb: 'draws a card' },
-  { id: 'thorn', name: 'THORN', color: '#b07fe8', glow: '#d3aaff', verb: 'reflects 2 back' },
-  { id: 'gilt', name: 'GILT', color: '#e8b64c', glow: '#ffd98a', verb: 'armours +3 life' },
+  { id: 'thorn', name: 'THORN', color: '#b07fe8', glow: '#d3aaff', verb: 'reflects 1 back' },
+  { id: 'gilt', name: 'GILT', color: '#e8b64c', glow: '#ffd98a', verb: 'armours +1 life' },
 ];
 export const courtOf = (id) => COURTS.find((c) => c.id === id);
 
@@ -60,10 +60,10 @@ function buildRegistry() {
     BASES.forEach(([name, power, motif, keyword, kind], bi) => {
       for (let rank = 0; rank < 3; rank++) {
         const you = Math.max(1, Math.round(power * RANK_MULT[rank]));
-        // The King's face: weaker, and poisoned gifts turn inward.
+        // The King's face: 90% of yours — nearly full strength. Poisoned gifts turn inward.
         const king = keyword === 'Poisoned' ? Math.max(2, Math.round(you * 0.55))
           : keyword === 'Sealed' ? 0
-          : Math.max(1, Math.round(you * 0.62));
+          : Math.max(1, Math.round(you * 0.9));
         forms.push({
           id: `${court.id}-${bi}-${rank}`,
           name: rank === 0 ? name : `${name} ${RANK_NAMES[rank]}`,
@@ -81,15 +81,15 @@ export const formById = (id) => REGISTRY.find((f) => f.id === id);
 
 // 9 Kings of the campaign. Boss every third; the last casts two cards a turn.
 export const KINGS = [
-  { name: 'KING OF RECEIPTS', hp: 16, casts: 1, lie: 0.25, trait: 'counts every coin twice' },
-  { name: 'THE PALE ACCOUNTANT', hp: 18, casts: 1, lie: 0.3, trait: 'his claims invert when false' },
-  { name: 'BOSS · MOTHER OF QUEUES', hp: 28, casts: 1, lie: 0.4, trait: 'the queue hurries for her', boss: true },
-  { name: 'KING OF WET ASH', hp: 24, casts: 1, lie: 0.35, trait: 'burns what he inherits' },
-  { name: 'THE UNBURIED', hp: 26, casts: 1, lie: 0.45, trait: 'poison tastes like wine to him' },
-  { name: 'BOSS · THE NINTH BELLKEEPER', hp: 38, casts: 1, lie: 0.5, trait: 'every bell is a countdown', boss: true },
-  { name: 'KING OF SMALL PRINT', hp: 30, casts: 1, lie: 0.5, trait: 'read his labels, not his mouth' },
-  { name: 'THE LAST EXECUTOR', hp: 34, casts: 1, lie: 0.55, trait: 'your will, read aloud, at you' },
-  { name: 'FINAL · YOUR DISCARD PILE', hp: 48, casts: 2, lie: 0.6, trait: 'it wears the crown. It casts twice.', boss: true },
+  { name: 'KING OF RECEIPTS', hp: 34, casts: 1, lie: 0.25, trait: 'counts every coin twice' },
+  { name: 'THE PALE ACCOUNTANT', hp: 38, casts: 1, lie: 0.3, trait: 'his claims invert when false' },
+  { name: 'BOSS · MOTHER OF QUEUES', hp: 60, casts: 1, lie: 0.4, trait: 'the queue hurries for her', boss: true },
+  { name: 'KING OF WET ASH', hp: 52, casts: 1, lie: 0.35, trait: 'burns what he inherits' },
+  { name: 'THE UNBURIED', hp: 56, casts: 1, lie: 0.45, trait: 'poison tastes like wine to him' },
+  { name: 'BOSS · THE NINTH BELLKEEPER', hp: 82, casts: 1, lie: 0.5, trait: 'every bell is a countdown', boss: true },
+  { name: 'KING OF SMALL PRINT', hp: 64, casts: 1, lie: 0.5, trait: 'read his labels, not his mouth' },
+  { name: 'THE LAST EXECUTOR', hp: 74, casts: 1, lie: 0.55, trait: 'your will, read aloud, at you' },
+  { name: 'FINAL · YOUR DISCARD PILE', hp: 104, casts: 2, lie: 0.6, trait: 'it wears the crown. It casts twice.', boss: true },
 ];
 
 // Crown Edicts: persistent run modifiers, always attributed in the inspector.

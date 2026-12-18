@@ -184,13 +184,13 @@ function echoCheck(state, card) {
 function applyFace(state, form, power, who) {
   // court effect differs by court, whoever casts
   if (who === 'you') {
-    if (form.kind === 'mend') state.hp = Math.min(PLAYER_MAX_HP, state.hp + power);
-    else if (form.kind === 'ward') { state.hp = Math.min(PLAYER_MAX_HP, state.hp + Math.ceil(power / 2)); state.kingHp -= Math.ceil(power / 2); }
+    if (form.kind === 'mend') state.hp = Math.min(PLAYER_MAX_HP, state.hp + Math.ceil(power / 3)); // mend is a trickle, not a refill
+    else if (form.kind === 'ward') { state.hp = Math.min(PLAYER_MAX_HP, state.hp + Math.ceil(power / 4)); state.kingHp -= Math.ceil(power / 2); }
     else state.kingHp -= power;
-    if (form.court === 'ember') { state.kingHp -= 2; log(state, 'Ember burn +2.', 'crimson'); }
+    if (form.court === 'ember') { state.kingHp -= 1; log(state, 'Ember burn +1.', 'crimson'); }
     if (form.court === 'tide') { drawTo(state, state.hand.length + 1); log(state, 'Tide draws a card.', 'mint'); }
-    if (form.court === 'thorn') { const r = 2 + (hasEdict(state, 'thorn') ? 2 : 0); state.kingHp -= r; log(state, `Thorn reflects ${r}.`, 'violet'); }
-    if (form.court === 'gilt') { const g = 3 + (hasEdict(state, 'gilt') ? 2 : 0); state.hp = Math.min(PLAYER_MAX_HP, state.hp + g); log(state, `Gilt armours +${g} life.`, 'amber'); }
+    if (form.court === 'thorn') { const r = 1 + (hasEdict(state, 'thorn') ? 2 : 0); state.kingHp -= r; log(state, `Thorn reflects ${r}.`, 'violet'); }
+    if (form.court === 'gilt') { const g = 1 + (hasEdict(state, 'gilt') ? 2 : 0); state.hp = Math.min(PLAYER_MAX_HP, state.hp + g); log(state, `Gilt armours +${g} life.`, 'amber'); }
     state.stats.dealt += power;
   } else {
     state.hp -= power;
@@ -317,7 +317,7 @@ export function planBest(state, nodeBudget = 6000) {
 export function gradeRun(state) {
   const s = state.stats;
   const score = s.kingsKilled * 100 + s.dealt - s.ownDamageTaken * 2 + s.buried * 6 + s.liesRead * 4;
-  const grade = state.result === 'win' ? (score > 1100 ? 'S' : score > 900 ? 'A' : 'B')
+  const grade = state.result === 'win' ? (score > 1450 ? 'S' : score > 1200 ? 'A' : 'B')
     : s.kingsKilled >= 6 ? 'C' : s.kingsKilled >= 3 ? 'D' : 'F';
   return { score, grade };
 }

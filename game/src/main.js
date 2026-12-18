@@ -23,14 +23,14 @@ const card = (name, court) => ({ uid: uid++, formId: byName(name, court).id, anc
 
 function stageDuelBase() {
   state.screen = 'duel';
-  state.kingIndex = 1; state.kingMaxHp = KINGS[1].hp; state.kingHp = 14; state.hp = 34;
+  state.kingIndex = 1; state.kingMaxHp = KINGS[1].hp; state.kingHp = 27; state.hp = 34;
   state.coins = 9; state.turn = 4; state.castsLeft = 2;
   state.edicts = [{ id: 'heavy-crown', name: 'EDICT: HEAVY CROWN', text: 'Heavy cards hit +2 more when buried.', apply: 'heavy' }];
   // 10 in deck + 5 hand + 5 queue = the full 20-card shared deck, open on the table
-  state.deck = Array.from({ length: 10 }, (_, i) => card(['Salt Confetti', 'Widow Bell', 'Iron Psalm', 'Funeral Coin'][i % 4], ['tide', 'thorn', 'gilt', 'ember'][i % 4]));
+  state.deck = Array.from({ length: 10 }, (_, i) => card(['Salt Confetti', 'Widow Bell II', 'Iron Psalm', 'Funeral Coin III'][i % 4], ['tide', 'thorn', 'gilt', 'ember'][i % 4]));
   state.kingHand = [card('Grave Meteor', 'ember'), card('Sour Vintage', 'tide'), card('Thorn Abacus', 'thorn'), card('Funeral Coin', 'gilt')];
   state.log = [];
-  log(state, 'You cast Grave Meteor 9 → queue #2, buried behind junk.', 'mint');
+  log(state, 'You cast Grave Meteor II 14 → queue #2, buried behind junk.', 'mint');
   log(state, 'His claim contradicts the queue label. Lies invert exactly.', 'crimson');
   log(state, 'Echo adjacency: Widow Bell repeats for 3.', 'violet');
   log(state, '+2 coin · buried behind junk', 'amber');
@@ -39,36 +39,36 @@ function stageDuelBase() {
 // Shot 1 — THE DECISION: Meteor at queue #2, pinned label, lying King, PLAN strip.
 function stageShot1() {
   stageDuelBase();
-  state.queue = [card('Widow Bell', 'thorn'), card('Grave Meteor', 'ember'), card('Salt Confetti', 'tide'),
+  state.queue = [card('Widow Bell', 'thorn'), card('Grave Meteor II', 'ember'), card('Salt Confetti', 'tide'),
     card('Coffin Key', 'gilt'), card('Sour Vintage', 'tide')];
-  state.hand = [card('Drowned Crown', 'ember'), card('Moth Confession', 'thorn'), card('Iron Psalm', 'gilt'),
+  state.hand = [card('Drowned Crown II', 'ember'), card('Moth Confession', 'thorn'), card('Iron Psalm II', 'gilt'),
     card('Pale Serpent', 'tide'), card('The Ninth Bell', 'ember')];
   state.claim = { text: 'KING CLAIMS: HARMLESS SHIELD', lie: true, contradiction: true };
   state.selectedUid = state.queue[1].uid;
   state.toasts = [{ text: '+2 coin · buried', kind: 'coin', t: 0 }];
   state.stats = { dealt: 23, ownCastBack: 2, ownDamageTaken: 5, buried: 1, kingsKilled: 1, liesRead: 1 };
 }
-// Shot 2 — THE CONSEQUENCE: he casts your buried Meteor II back for −9 (codex face).
+// Shot 2 — THE CONSEQUENCE: he casts your buried Meteor II back for −13 (90% face).
 function stageShot2() {
   stageDuelBase();
   state.shotMode = 2;
-  state.hp = 26; state.kingHp = 9; state.turn = 6; state.castsLeft = 3;
+  state.hp = 21; state.kingHp = 18; state.turn = 6; state.castsLeft = 3;
   state.queue = [card('Salt Confetti', 'tide'), card('Coffin Key', 'gilt'), card('Sour Vintage', 'tide')];
   state.hand = [card('Widow Bell', 'thorn'), card('Moth Confession', 'ember'), card('Bone Orchard', 'gilt'),
     card('Ash Confession', 'thorn'), card('Confetti Plague', 'tide')];
   // queue shrank to 3, so 12 remain in deck: open composition still totals 20
   state.deck.push(card('Iron Psalm', 'gilt'), card('Funeral Coin', 'ember'));
-  state.flash = { text: 'HE CASTS YOUR GRAVE METEOR II BACK −9', t: 0 };
+  state.flash = { text: 'HE CASTS YOUR GRAVE METEOR II BACK −13', t: 0 };
   state.claim = { text: 'KING CLAIMS: AN ATTACK', lie: false, contradiction: false };
   state.selectedUid = state.hand[0].uid;
-  log(state, 'He casts YOUR Grave Meteor II back: −9 life.', 'crimson');
+  log(state, 'He casts YOUR Grave Meteor II back: −13 life.', 'crimson');
   log(state, 'His lie inverted: the label told the truth.', 'amber');
   log(state, '+1 coin · survived your own spell', 'amber');
-  state.stats = { dealt: 31, ownCastBack: 3, ownDamageTaken: 14, buried: 2, kingsKilled: 1, liesRead: 2 };
+  state.stats = { dealt: 47, ownCastBack: 3, ownDamageTaken: 19, buried: 2, kingsKilled: 1, liesRead: 2 };
 }
 // Shot 3 — THE SCALE: codex grid over the full 288-form registry.
 function stageShot3() {
-  state.screen = 'codex'; state.codexCourt = 'ember'; state.codexRank = 'all';
+  state.screen = 'codex'; state.codexCourt = 'all'; state.codexRank = 'all';
 }
 // Bot plays a full run with the PLAN solver; used for the audit shot + tests.
 export function autoPlay(runSeed, reckless = false) {
@@ -105,7 +105,7 @@ function auditRows(s) {
       ['DAMAGE FROM OWN SPELLS', s.stats.ownDamageTaken, '#e33b4e'],
       ['SPELLS BURIED BEHIND JUNK', s.stats.buried, '#e8b64c'],
       ['HIS LIES READ + INVERTED', s.stats.liesRead, '#e8b64c'],
-      ...(s.result === 'loss' ? [['CAUSE', 'YOUR OWN PILE', '#e33b4e']] : [['LIFE REMAINING', `${Math.max(0, s.hp)} / 40`, '#e8e0cc']]),
+      ...(s.result === 'loss' ? [['CAUSE', 'YOUR OWN PILE', '#e33b4e']] : [['LIFE REMAINING', `${Math.max(0, s.hp)} / 40`, '#2a1420']]),
     ],
   };
 }

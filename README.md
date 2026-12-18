@@ -8,7 +8,7 @@
 
 One shared deck. Cast up to 3 spells a turn into the **Inheritance Queue** — the
 conveyor in the middle of the table — and the King casts the front card back at you
-on its weaker crimson face. Every card is two-faced: your mint face now, his crimson
+on its crimson face at 90% strength. Every card is two-faced: your mint face now, his crimson
 face later. The decision is never *whether* he inherits your spell, only *when* and
 *behind what*. Bury your Grave Meteor behind junk, seal it so it fizzles in his
 hands, or poison it so it wounds him instead.
@@ -22,7 +22,7 @@ hands, or poison it so it wounds him instead.
   (holds the queue a turn), Free (doesn't count toward 3 casts), Heavy (+4 buried
   behind 2+ cards), Echo (repeats beside its own court).
 - **The queue is public information**: every card carries a pinned label —
-  "HE CASTS THIS IN 2 TURNS −6" — plus NEXT/THEN, open deck composition per
+  "HE CASTS THIS IN 2 TURNS −13" — plus NEXT/THEN, open deck composition per
   court/rank, and the exact count of heavy (≥5) cast-backs waiting. No memory burden.
 - **The King lies, and lies invert exactly**: he announces the next card ("A
   HARMLESS SHIELD"); a false claim is always the precise opposite of the truth and
@@ -38,12 +38,14 @@ hands, or poison it so it wounds him instead.
 - **Hidden Kings, visible rewards**: the next King's face is a glowing sigil whose
   colour shows the reward court; reveal his identity and life for 3 coin, or gamble.
 - **Crown Edicts**: persistent run modifiers, always attributed in the inspector
-  ("+ EDICT: HEAVY CROWN…") — no hidden maths. Inspector-first UI shows both faces,
-  keyword, and every active modifier; duel log, coin toasts on every normal action,
-  chain-prompt setting (always/sometimes/never).
+  strip ("INSPECT: GRAVE METEOR II · YOURS 14 · HIS −13 · HEAVY · HEAVY CROWN") —
+  no hidden maths. Open deck composition, threat count, duel log line and coin
+  toasts stay pinned on the table; chain-prompt setting (always/sometimes/never).
 - **9 Kings, boss every third**, the last casts two cards a turn. You start at 40
-  life; the first King at 16. One misread bluff hurts badly and visibly — it does
-  not end the run.
+  life; the Kings run 34/38/60/52/56/82/64/74/104 life and his face hits at 90%
+  of yours, while mend/ward/gilt healing is a trickle (a third / a quarter / +1).
+  Balance is measured, not vibes: the PLAN bot wins **40 of 60** seeded full runs
+  (`node tests/bot-sim.mjs`). One misread bluff hurts badly — it does not end the run.
 - **Audit**: every run ends graded — damage dealt (overkill counted), your own
   cards cast back at you,
   damage from your own spells, spells buried, lies read. Win and loss both on record.
@@ -53,10 +55,13 @@ hands, or poison it so it wounds him instead.
 
 ## Look
 
-Dark occult funereal, painterly ink: hatching, stippling, fog, candle glow, pale
-rim light on a masked King whose crown is made of your discarded cards. All art is
-procedural canvas, drawn from seeded strokes — no image assets. Crimson is danger
-and his face; mint is health and yours; amber is spent sparingly.
+Bright funereal dusk: bone/amber sky, a huge pale sun, layered plum arches,
+hanging lanterns and light fog behind a masked King whose crown is made of your
+discarded cards. Cards are filled multi-part illustrations — court-gradient
+bodies, cream motif mass, hatching, rim light — never neon line icons. All art
+is procedural canvas from seeded strokes, no image assets. Crimson is danger
+and his face; mint is health and yours; amber is gold. The duel table owns the
+whole frame; hook, queue countdowns and NEXT/THEN read at 300px thumbnail.
 
 ## Run it
 
