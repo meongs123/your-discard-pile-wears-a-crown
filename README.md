@@ -38,16 +38,16 @@ hands, or poison it so it wounds him instead.
 - **Hidden Kings, visible rewards**: the next King's face is a glowing sigil whose
   colour shows the reward court; reveal his identity and life for 3 coin, or gamble.
 - **Crown Edicts**: persistent run modifiers, always attributed in the inspector
-  strip ("INSPECT: GRAVE METEOR II · YOURS 14 · HIS −13 · HEAVY · HEAVY CROWN") —
-  no hidden maths. Open deck composition, threat count, duel log line and coin
-  toasts stay pinned on the table; chain-prompt setting (always/sometimes/never).
+  strip ("INSPECT: GRAVE METEOR II · HEAVY" / "YOURS 14 · HIS −13 · HEAVY
+  CROWN") — no hidden maths. Open deck composition, threat count, duel log
+  line and coin toasts stay pinned on the table.
 - **9 Kings, boss every third**, the last casts two cards a turn. You start at 40
   life; the Kings run 34/38/60/52/56/82/64/74/104 life and his face hits at 90%
   of yours, while mend/ward/gilt healing is a trickle (a third / a quarter / +1).
   Balance is measured, not vibes: the PLAN bot wins **40 of 60** seeded full runs
   (`node tests/bot-sim.mjs`). One misread bluff hurts badly — it does not end the run.
-- **Audit**: every run ends graded — damage dealt (overkill counted), your own
-  cards cast back at you,
+- **Audit**: every run ends graded — spell power dealt (overkill and mend
+  counted), your own cards cast back at you,
   damage from your own spells, spells buried, lies read. Win and loss both on record.
 - **Deterministic**: seeded RNG everywhere (Fisher-Yates shuffle, weighted pack
   draws); same seed + same choices = same run. `node tests/bot-sim.mjs` proves it

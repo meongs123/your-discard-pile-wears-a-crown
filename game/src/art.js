@@ -649,12 +649,12 @@ export function drawCard(ctx, form, x, y, w, h, opts = {}) {
   const cy2 = y + h * 0.26;
   ctx.fillStyle = 'rgba(38,16,28,0.88)'; ctx.fillRect(x + 3, cy2 - h * 0.055, w - 6, h * 0.11);
   const stripLabel = `${court.name} ${'I'.repeat(form.rank + 1)} · ${form.keyword.toUpperCase()}`;
-  let stripSize = Math.max(8.5, Math.min(12.5, w * 0.125));
+  let stripSize = Math.max(8, Math.min(11, w * 0.125 - 1.5));
   ctx.font = `900 ${stripSize}px ${FONT}`;
-  while (stripSize > 7.5 && ctx.measureText(stripLabel).width > w - 12) {
+  while (stripSize > 7.5 && ctx.measureText(stripLabel).width > w - 14) {
     stripSize -= 0.5; ctx.font = `900 ${stripSize}px ${FONT}`;
   }
-  text(ctx, stripLabel, x + w / 2, cy2 + 0.5, stripSize, cream, 'center', 900, 0.8);
+  text(ctx, stripLabel, x + w / 2, cy2 + 0.5, stripSize, cream, 'center', 900, 0.2);
   const r = Math.max(12, Math.min(17, w * 0.17));
   const ny = y + h - r - 3;
   for (const [nx, val, col, lab] of [

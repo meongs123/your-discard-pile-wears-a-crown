@@ -39,6 +39,7 @@ function stageDuelBase() {
 // Shot 1 — THE DECISION: Meteor at queue #2, pinned label, lying King, PLAN strip.
 function stageShot1() {
   stageDuelBase();
+  state.shotMode = 1; // toast suppressed in render so INSPECT + edict lines show
   state.queue = [card('Widow Bell', 'thorn'), card('Grave Meteor II', 'ember'), card('Salt Confetti', 'tide'),
     card('Coffin Key', 'gilt'), card('Sour Vintage', 'tide')];
   state.hand = [card('Drowned Crown II', 'ember'), card('Moth Confession', 'thorn'), card('Iron Psalm II', 'gilt'),
@@ -53,11 +54,13 @@ function stageShot2() {
   stageDuelBase();
   state.shotMode = 2;
   state.hp = 21; state.kingHp = 18; state.turn = 6; state.castsLeft = 3;
-  state.queue = [card('Salt Confetti', 'tide'), card('Coffin Key', 'gilt'), card('Sour Vintage', 'tide')];
+  // Queue refilled to 5 after his cast-back: the two tail cards are the same
+  // Iron Psalm / Funeral Coin that used to pad the deck, so the open
+  // composition (10 deck + 5 hand + 5 queue = 20) is unchanged and sim-true.
+  state.queue = [card('Salt Confetti', 'tide'), card('Coffin Key', 'gilt'), card('Sour Vintage', 'tide'),
+    card('Iron Psalm', 'gilt'), card('Funeral Coin', 'ember')];
   state.hand = [card('Widow Bell', 'thorn'), card('Moth Confession', 'ember'), card('Bone Orchard', 'gilt'),
     card('Ash Confession', 'thorn'), card('Confetti Plague', 'tide')];
-  // queue shrank to 3, so 12 remain in deck: open composition still totals 20
-  state.deck.push(card('Iron Psalm', 'gilt'), card('Funeral Coin', 'ember'));
   state.flash = { text: 'HE CASTS YOUR GRAVE METEOR II BACK −13', t: 0 };
   state.claim = { text: 'KING CLAIMS: AN ATTACK', lie: false, contradiction: false };
   state.selectedUid = state.hand[0].uid;
@@ -100,7 +103,7 @@ function auditRows(s) {
     grade: gradeRun(s).grade,
     rows: [
       ['SEED', s.seed], ['KINGS BURIED', `${s.stats.kingsKilled} / 9`, '#2fd6b5'],
-      ['DAMAGE YOU DEALT', s.stats.dealt, '#2fd6b5'],
+      ['SPELL POWER DEALT', s.stats.dealt, '#2fd6b5'],
       ['YOUR CARDS CAST BACK', s.stats.ownCastBack, '#e33b4e'],
       ['DAMAGE FROM OWN SPELLS', s.stats.ownDamageTaken, '#e33b4e'],
       ['SPELLS BURIED BEHIND JUNK', s.stats.buried, '#e8b64c'],

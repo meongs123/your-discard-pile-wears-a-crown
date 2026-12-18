@@ -227,7 +227,7 @@ function renderAudit(ctx, state, zones) {
   drawKing(ctx, 548, 60, 196, 300, { seed: 41, boss: true });
   auditPanel(ctx, 24, 60, 500, 336, win ? '9 KINGS BURIED' : `FELL TO KING ${state.kingIndex + 1} OF 9`,
     win ? '#0d8a6e' : '#c21833', [
-      ['DAMAGE YOU DEALT', state.stats.dealt, '#0d8a6e'],
+      ['SPELL POWER DEALT', state.stats.dealt, '#0d8a6e'],
       ['YOUR CARDS CAST BACK AT YOU', state.stats.ownCastBack, '#c21833'],
       ['DAMAGE FROM YOUR OWN SPELLS', state.stats.ownDamageTaken, '#c21833'],
       ['SPELLS BURIED BEHIND JUNK', state.stats.buried, '#a86a14'],
@@ -277,7 +277,8 @@ function renderDuel(ctx, state, zones) {
   const shortName = (n) => {
     const parts = n.toUpperCase().replace('THE ', '').split(' ');
     const rank = ['II', 'III'].includes(parts[parts.length - 1]) ? ' ' + parts.pop() : '';
-    return parts[0] + rank;
+    const second = parts[1] ? ' ' + (parts[1].length > 5 ? parts[1].slice(0, 4) + '.' : parts[1]) : '';
+    return parts[0] + second + rank;
   };
   if (state.shotMode !== 2) text(ctx, 'PLAN ▸ BEST ORDER', 678, 320, 13, PAL.amber, 'center', 900, 1.2);
   const planText = plan.seq.length
@@ -289,17 +290,23 @@ function renderDuel(ctx, state, zones) {
   }
   const inspUid = state.hoverUid ?? state.selectedUid;
   const insp = [...state.hand, ...state.queue].find((c) => c.uid === inspUid) ?? state.hand[0];
-  if (insp && state.shotMode !== 2 && !state.toasts.length) {
+  if (insp && state.shotMode !== 2 && (!state.toasts.length || state.shotMode === 1)) {
     const f = formById(insp.formId);
     const edictNote = state.edicts.length ? ` · ${state.edicts[0].name.replace('EDICT: ', '')}` : '';
-    text(ctx, `INSPECT: ${f.name.toUpperCase()}`, 678, 384, 11, PAL.dim, 'center', 900, 0.4);
-    text(ctx, `YOURS ${f.you} · HIS −${f.king} · ${f.keyword.toUpperCase()}${edictNote}`, 678, 397, 10.5, PAL.dim, 'center', 800, 0.3);
+    const insp1 = `INSPECT: ${f.name.toUpperCase()} · ${f.keyword.toUpperCase()}`;
+    const insp2 = `YOURS ${f.you} · HIS −${f.king}${edictNote}`;
+    const fit = (str, size) => { ctx.font = `900 ${size}px "Arial Narrow","Noto Sans Condensed",sans-serif`;
+      while (size > 8.5 && ctx.measureText(str).width > 158) { size -= 0.5; ctx.font = `900 ${size}px "Arial Narrow","Noto Sans Condensed",sans-serif`; } return size; };
+    text(ctx, insp1, 678, 384, fit(insp1, 11), PAL.dim, 'center', 900, 0.2);
+    text(ctx, insp2, 678, 397, fit(insp2, 10.5), PAL.dim, 'center', 800, 0.2);
   }
   button(ctx, zones, 594, 408, 168, 34, 'END TURN ▸ HE INHERITS', 'end-turn', null, { hot: true, size: 13.5 });
   button(ctx, zones, 594, 446, 168, 28, `CODEX ${REGISTRY.length} · ● ${state.coins}`, 'codex', null, { mint: true, size: 13 });
 
   // ---- top-left: his hand sigils + big state badges + log/composition strip ----
-  text(ctx, 'HIS HAND — COLOUR = THREAT COURT', 12, 70, 12, PAL.bone, 'left', 900, 1.2);
+  for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1]])
+    text(ctx, 'HIS HAND — THREAT COURT', 12 + ox, 70 + oy, 12.5, '#2a1420', 'left', 900, 1.2);
+  text(ctx, 'HIS HAND — THREAT COURT', 12, 70, 12.5, PAL.bone, 'left', 900, 1.2);
   state.kingHand.forEach((card, i) => {
     const f = formById(card.formId);
     drawSigilCard(ctx, 12 + i * 68, 78, 62, 80, courtOf(f.court).color, courtOf(f.court).name, f.court);
@@ -353,9 +360,9 @@ function renderDuel(ctx, state, zones) {
       ctx.lineTo(gx, gy - 22); ctx.lineTo(gx + 10, gy + 2); ctx.lineTo(gx + 24, gy - 14);
       ctx.lineTo(gx + 24, gy + 16); ctx.closePath(); ctx.fill();
       text(ctx, '?', x + qw / 2, qy + 38, 30, PAL.bone, 'center', 900, 0);
-      text(ctx, 'EMPTY SLOT', x + qw / 2, qy + 68, 13, PAL.bone, 'center', 900, 1.2);
+      text(ctx, 'HE STARVES', x + qw / 2, qy + 68, 13, PAL.bone, 'center', 900, 1.2);
       plate(ctx, x - 4, 196, qw + 8, 30, '#f7ecd2', PAL.amber);
-      text(ctx, `#${i + 1} IN ${i + 1} TURNS`, x + qw / 2, 211, 14, PAL.darkText, 'center', 900, 0.6);
+      text(ctx, 'QUEUE DRAINED', x + qw / 2, 211, 14, PAL.darkText, 'center', 900, 0.6);
       continue;
     }
     const f = formById(card.formId);
@@ -409,7 +416,7 @@ function renderDuel(ctx, state, zones) {
   if (lastLog && state.shotMode !== 2) {
     text(ctx, lastLog.text.toUpperCase().slice(0, 76), 12, 375, 11.5, LOG_COLORS[lastLog.kind] ?? PAL.bone, 'left', 800, 0.6);
   }
-  if (state.toasts.length && state.shotMode !== 2) {
+  if (state.toasts.length && state.shotMode !== 2 && state.shotMode !== 1) {
     const t = state.toasts[state.toasts.length - 1];
     plate(ctx, 602, 386, 152, 16, '#f0b84a', PAL.crimson);
     text(ctx, t.text.toUpperCase().slice(0, 24), 678, 394, 11, PAL.darkText, 'center', 900, 0.5);
