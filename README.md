@@ -8,7 +8,7 @@
 
 One shared deck. Cast up to 3 spells a turn into the **Inheritance Queue** — the
 conveyor in the middle of the table — and the King casts the front card back at you
-on its crimson face at 90% strength. Every card is two-faced: your mint face now, his crimson
+on its crimson face at 90% strength. Every card is two-faced: your green face now, his red
 face later. The decision is never *whether* he inherits your spell, only *when* and
 *behind what*. Bury your Grave Meteor behind junk, seal it so it fizzles in his
 hands, or poison it so it wounds him instead.
@@ -23,7 +23,7 @@ hands, or poison it so it wounds him instead.
   behind 2+ cards), Echo (repeats beside its own court).
 - **The queue is public information**: every queue tile is a landscape label —
   full name, keyword, countdown ("THEN · IN 2T"), and both face numbers big
-  (his −13 crimson, your 14 mint) — plus a NEXT/THEN strip, open deck
+  (his −13 red HIS badge, your 14 green YOURS badge) — plus a NEXT/THEN strip, open deck
   composition per court/rank, and the exact count of heavy (≥5) cast-backs
   waiting. No memory burden.
 - **The King lies, and lies invert exactly**: he announces the next card ("A
@@ -32,7 +32,9 @@ hands, or poison it so it wounds him instead.
   the lie.
 - **PLAN strip**: a knapsack-style subset+order search over your hand (node-budgeted)
   recommends the cast sequence that maximises damage now minus his face later,
-  discounted by burial depth.
+  discounted by burial depth. Clicking PLAN casts that exact sequence; clicking
+  INSPECT steps through queue + hand; the duel log opens full-record; ECHO STACK
+  selects the echo card; CODEX 288 (or key C) opens the registry mid-duel.
 - **Draft-then-build opening**: open 4 packs, keep 3 of 5 (12 drafted spells),
   seeded commons top the shared deck up to the 20 cards he will inherit.
   Between Kings: draft 1-of-3 or remove your weakest
@@ -101,3 +103,20 @@ deterministically with `?shot=1..4&seed=20261218` (see `shots.json`).
 
 Entered in [make.fun best-card-game-20261218-0000](https://make.fun/bounty/best-card-game-20261218-0000).
 MIT licensed.
+
+## v5 full-board layout
+
+The duel screen is one full board at 768×480: navy title strip (288 SPELLS ·
+9 KINGS · 1 SHARED DECK · 6 KEYWORDS) over a hot-pink headline, full-body
+blue hero with a cyan orb on the left and the pale-lavender King in a gold
+crown holding a star card on the right (YOU · HERO / KING n/9 badges), the
+board centre (KING life bar, claim bubble, King familiar row with deck and
+crown discard, inheritance row of 5 forecast cards with keyword + HIS/YOURS
+badges, turn/action strip, your familiar row with sealed vault and open
+composition, NEXT/THEN ticker, PLAN + INSPECT, YOU life bar), and DUEL LOG |
+angled glossy hand | ECHO STACK + END TURN along the foot. Every screen
+(title, packs, node, draft, codex, audit) wears the same chrome and palette:
+midnight `#101044`, navy `#141C69`, royal `#145DE4`, cyan `#00E9FF`,
+turquoise `#11D6C4`, hot pink `#FA168D`, red `#E92345`, gold `#FFD82E`,
+cream `#FFF8D9`, violet `#8129F2`, green `#00B989`. All numbers are read
+from live simulation state; mechanics and balance are unchanged.

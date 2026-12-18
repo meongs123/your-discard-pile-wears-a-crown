@@ -195,6 +195,27 @@ canvas.addEventListener('click', (ev) => {
       break;
     case 'inspect': state.selectedUid = z.data; break;
     case 'inspect-form': break;
+    case 'plan-cast': { // cast the exact PLAN sequence the strip advertises
+      const plan = planBest(state);
+      let castAny = false;
+      for (const c of plan.seq) if (castCard(state, c.uid)) castAny = true;
+      if (castAny) sfx.cast();
+      break;
+    }
+    case 'inspect-cycle': { // step the inspector through queue + hand
+      const all = [...state.queue, ...state.hand];
+      if (all.length) {
+        const i = all.findIndex((c) => c.uid === state.selectedUid);
+        state.selectedUid = all[(i + 1) % all.length].uid;
+      }
+      break;
+    }
+    case 'log-toggle': state.logOpen = !state.logOpen; break;
+    case 'echo-inspect': { // select the queue card the echo stack refers to
+      const echo = state.queue.find((c) => formById(c.formId).keyword === 'Echo') ?? state.queue[0];
+      if (echo) state.selectedUid = echo.uid;
+      break;
+    }
     case 'end-turn': endTurn(state); sfx.bell(); break;
     case 'draft-pick': pickDraft(state, z.data); sfx.coin(); break;
     case 'draft-skip': pickDraft(state, -1); break;
@@ -216,7 +237,11 @@ window.addEventListener('keydown', (ev) => {
     const c = state.hand[Number(ev.key) - 1];
     if (c && castCard(state, c.uid)) { sfx.cast(); draw(); }
   }
-  if (ev.key === 'Escape' && state.screen === 'duel') {
+  if ((ev.key === 'c' || ev.key === 'C') && state.screen !== 'codex') {
+    returnScreen = state.screen; state.screen = 'codex'; draw();
+  }
+  if (ev.key === 'Escape' && state.screen === 'codex') { state.screen = returnScreen; draw(); }
+  else if (ev.key === 'Escape' && state.screen === 'duel') {
     if (confirm('Abandon this run and return to the title?')) { state = newRun(seed); draw(); }
   }
 });

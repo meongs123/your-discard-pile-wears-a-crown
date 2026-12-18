@@ -5,8 +5,11 @@
 // x 3 ranks), 9 Kings, 6 keywords, zero energy. Deterministic seeded simulation,
 // procedural painterly-ink canvas art, no dependencies, fully offline.
 //
-// Revision: queue labels, roster strip and audit panel were tightened after QC so
-// every pinned claim stays inside its frame at judge size and at 300px.
+// Revision v5 (full board): reference-proportioned duel board — navy strip +
+// hot-pink headline, full-body hero (cyan orb) and King (gold crown, star
+// card) in the flanks, forecast cards with HIS/YOURS badges, DUEL LOG | hand |
+// ECHO STACK foot; same chrome/palette on every screen. PLAN/INSPECT/log/echo/
+// codex are all clickable in-duel. Mechanics and balance unchanged.
 // This program only hands the game in: it copies game/ and screenshots/ beside this
 // file into the output directory and writes dossier.json with the vendored library.
 // It builds nothing and writes nothing into the repository, so it runs cleanly in a

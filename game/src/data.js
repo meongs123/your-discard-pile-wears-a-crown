@@ -6,10 +6,10 @@
 import { hashStr } from './rng.js';
 
 export const COURTS = [
-  { id: 'ember', name: 'EMBER', color: '#e33b4e', glow: '#ff7a5c', verb: 'burns +1 more' },
-  { id: 'tide', name: 'TIDE', color: '#2fd6b5', glow: '#8ff5dd', verb: 'draws a card' },
-  { id: 'thorn', name: 'THORN', color: '#b07fe8', glow: '#d3aaff', verb: 'reflects 1 back' },
-  { id: 'gilt', name: 'GILT', color: '#e8b64c', glow: '#ffd98a', verb: 'armours +1 life' },
+  { id: 'ember', name: 'EMBER', color: '#E92345', glow: '#FA168D', verb: 'burns +1 more' },
+  { id: 'tide', name: 'TIDE', color: '#145DE4', glow: '#00E9FF', verb: 'draws a card' },
+  { id: 'thorn', name: 'THORN', color: '#8129F2', glow: '#FA168D', verb: 'reflects 1 back' },
+  { id: 'gilt', name: 'GILT', color: '#c78a00', glow: '#FFD82E', verb: 'armours +1 life' },
 ];
 export const courtOf = (id) => COURTS.find((c) => c.id === id);
 
