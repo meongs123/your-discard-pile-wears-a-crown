@@ -7,6 +7,7 @@ import {
   pickDraft, removeFromDeck, planBest, gradeRun, log,
 } from './sim.js';
 import { sfx } from './audio.js';
+import { loadSprites } from './art.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -152,7 +153,10 @@ function armOverlayExpiry() {
   }
 }
 function draw() { render(ctx, state, zones); armOverlayExpiry(); }
-draw();
+const spritesReady = loadSprites(); // preload; procedural fallback until loaded
+if (shot) Promise.race([spritesReady,
+  new Promise((r) => setTimeout(r, 4000))]).then(draw); // shots wait for sprites
+else { draw(); spritesReady.then(draw); }
 
 function toGame(ev) {
   const r = canvas.getBoundingClientRect();

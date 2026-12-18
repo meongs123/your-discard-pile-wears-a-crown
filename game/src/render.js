@@ -1,6 +1,4 @@
-// Renderer v4.1 (duel field): facing familiar rows + inheritance row of
-// landscape queue tiles, full-body duelists locked in flank columns. No side
-// inspector/log columns — they are compressed into thin strips and the right
+// Renderer: duel field, roster rails, sprite flank duelists, pakem footer.
 import { PAL, text, frame, panel, plate, rr, drawBackground, drawKing, drawHero, drawKingFull, drawHeroFull, drawCard, drawSigilCard, drawMotif, drawFamiliar, drawCrownPile, targetingLine, drawPortrait, drawCatPortrait, HERO_ART } from './art.js';
 import { REGISTRY, KINGS, COURTS, KEYWORDS, formById, courtOf } from './data.js';
 import { composition, planBest, gradeRun, PLAYER_MAX_HP } from './sim.js';
@@ -78,10 +76,10 @@ export function render(ctx, state, zones) {
 }
 
 function renderTitle(ctx, state, zones) {
-  boardPanel(ctx, 168, 46, 432, 380);
-  rosterRails(ctx, zones, state);
   drawHeroFull(ctx, 33, 36, 142, 322, { variant: state.heroPick ?? 0 });
   drawKingFull(ctx, 593, 36, 142, 322, { variant: 1 });
+  boardPanel(ctx, 168, 46, 432, 380);
+  rosterRails(ctx, zones, state);
   plate(ctx, 44, 352, 104, 20, PAL.green, PAL.cream);
   text(ctx, 'YOU · HERO', 96, 362.5, 12.5, '#ffffff', 'center', 900, 0.6);
   plate(ctx, 620, 352, 104, 20, PAL.red, PAL.cream);
@@ -475,10 +473,10 @@ function renderDuel(ctx, state, zones) {
   const king = KINGS[state.kingIndex];
   const comp = composition(state);
   const pick = state.heroPick ?? 0;
-  boardPanel(ctx, 168, 46, 432, 328);
-  rosterRails(ctx, zones, state);
   drawHeroFull(ctx, 33, 36, 142, 322, { variant: pick });
   drawKingFull(ctx, 593, 36, 142, 322, { variant: state.kingIndex });
+  boardPanel(ctx, 168, 46, 432, 328);
+  rosterRails(ctx, zones, state);
   plate(ctx, 44, 352, 104, 20, PAL.green, PAL.cream);
   const heroLabel = `YOU · ${HERO_ART[pick].name}`;
   text(ctx, heroLabel, 96, 362.5, fitSize(ctx, heroLabel, 96, 12.5, 9), '#ffffff', 'center', 900, 0.4);

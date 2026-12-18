@@ -3,13 +3,14 @@
 // now, his crimson face when he inherits the front of the queue. Bury your strongest
 // spell behind junk, seal it, or poison it. 288 inherited forms (24 base x 4 courts
 // x 3 ranks), 9 Kings, 6 keywords, zero energy. Deterministic seeded simulation,
-// procedural painterly-ink canvas art, no dependencies, fully offline.
+// generated sprite duelists + procedural canvas cards, no dependencies,
+// fully offline (assets are local WebP under game/assets/).
 //
-// Revision v6 (roster): HEROES rail (7 selectable portraits) + KINGS rail
-// (the other 8 Kings) flank smooth bezier duelists — blue/gold/white armoured
-// hero with crystal tiara, white-robed red-lined King with tall jagged crown
+// Revision v7 (sprites): HEROES rail (7 selectable portraits + cat) + KINGS
+// rail (the other 8 Kings) flank full-body generated sprites — blue/white/
+// gold hero with crystal sceptre, black-red-gold King with white fur collar
 // — around the forecast board, pakem footer on every screen, exact palette,
-// live codex/familiar inspector. Mechanics and balance unchanged.
+// live codex/familiar inspector, procedural fallback. Mechanics unchanged.
 // This program only hands the game in: it copies game/ and screenshots/ beside this
 // file into the output directory and writes dossier.json with the vendored library.
 // It builds nothing and writes nothing into the repository, so it runs cleanly in a

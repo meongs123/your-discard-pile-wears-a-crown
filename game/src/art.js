@@ -1,8 +1,62 @@
-// Procedural ANIME art, v3: original cel-shaded duelists (spiky hair, sharp
-// eyes, thick outlines, flat cel shadow + rim light), a saturated arena sky,
-// and glossy anime trading cards. Every character, emblem and card design is
+// Art v7: original generated sprites (Agnes, ../assets/README.md) over
+// procedural cards/arena; procedural duelists = load-failure fallback.
 import { makeRng, hashStr } from './rng.js';
 import { courtOf } from './data.js';
+const SPR = {};
+export function loadSprites() {
+  const names = ['hero', 'king', 'cat',
+    ...[7, 9].flatMap((n, k) => Array.from({ length: n },
+      (_, i) => `${k ? 'king' : 'hero'}-${i}`))];
+  return Promise.all(names.map((n) => new Promise((res) => {
+    const im = SPR[n] = new Image();
+    im.onload = im.onerror = () => res();
+    im.src = new URL(`../assets/${n}.webp`, import.meta.url).href;
+  })));
+}
+const spr = (n) => SPR[n]?.naturalWidth ? SPR[n] : null;
+function spritePortrait(ctx, x, y, w, h, im, stops, edge, sel) {
+  ctx.save();
+  if (sel) { ctx.shadowColor = '#FFD42A'; ctx.shadowBlur = 10; }
+  ctx.fillStyle = grad(ctx, x, y, x + w, y + h, stops);
+  rr(ctx, x, y, w, h, 7); ctx.fill(); ctx.shadowBlur = 0; ctx.clip();
+  const sc = Math.max(w / im.naturalWidth, h / im.naturalHeight);
+  const dw = im.naturalWidth * sc, dh = im.naturalHeight * sc;
+  ctx.drawImage(im, x + (w - dw) / 2, y + Math.min(0, (h - dh) * 0.25), dw, dh);
+  ctx.restore();
+  for (const [c, lw, i] of [[sel ? '#FFD42A' : edge, sel ? 3.2 : 2.2, 1],
+      ['rgba(255,212,42,0.9)', 1.1, 3.2]]) {
+    ctx.strokeStyle = c; ctx.lineWidth = lw;
+    rr(ctx, x + i, y + i, w - 2 * i, h - 2 * i, 8 - i); ctx.stroke();
+  }
+  if (sel) star(ctx, x + w - 3, y + 3, 6, '#FFD42A');
+}
+export function drawPortrait(ctx, x, y, w, h, kind, variant, sel = false) {
+  const king = kind === 'king', v = variant % (king ? 9 : 7);
+  const im = spr(`${kind}-${v}`);
+  if (!im) return drawPortraitProc(ctx, x, y, w, h, kind, variant, sel);
+  const a = king ? KING_ART[v] : HERO_ART[v];
+  spritePortrait(ctx, x, y, w, h, im, [[0, king ? '#3a0a3a' : '#0a2a6e'],
+    [0.55, a.hairD], [1, king ? '#8e0f3c' : '#1164E8']],
+    king ? '#F32496' : '#1164E8', sel);
+}
+export function drawCatPortrait(ctx, x, y, w, h) {
+  const im = spr('cat');
+  if (!im) return drawCatProc(ctx, x, y, w, h);
+  spritePortrait(ctx, x, y, w, h, im,
+    [[0, '#0a2a6e'], [0.55, '#8129E8'], [1, '#F32496']], '#1164E8', false);
+}
+function spriteFull(ctx, x, y, w, h, im, king) {
+  const dh = h * 0.97, dw = dh * im.naturalWidth / im.naturalHeight;
+  const full = im.naturalHeight > 500; // full-body vs bust sprite
+  const dx = x + w / 2 - dw * (king ? (full ? 0.68 : 0.60) : (full ? 0.34 : 0.38));
+  ctx.save();
+  ctx.fillStyle = 'rgba(8,6,40,0.45)';
+  ctx.beginPath(); ctx.ellipse(x + w / 2, y + h + 2, w * 0.42, 7, 0, 0, 7); ctx.fill();
+  ctx.shadowColor = 'rgba(5,4,32,0.55)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 5;
+  if (king) { ctx.translate(dx + dw, y + 12); ctx.scale(-1, 1); } // face the hero
+  ctx.drawImage(im, king ? 0 : dx, king ? 0 : y + 12, dw, dh);
+  ctx.restore();
+}
 
 export const PAL = {
   ink: '#101445', midnight: '#101445', navy: '#24216E', royal: '#1164E8',
@@ -406,7 +460,7 @@ function goggles(ctx, cx, cy, r) {
     E(ctx, cx + s * r * 0.34, cy - r * 1.22, r * 0.13, r * 0.08, 'rgba(255,255,255,0.9)', 0, -0.5);
   }
 }
-export function drawPortrait(ctx, x, y, w, h, kind, variant, selected = false) {
+function drawPortraitProc(ctx, x, y, w, h, kind, variant, selected = false) {
   const king = kind === 'king';
   const v = king ? KING_ART[variant % 9] : HERO_ART[variant % 7];
   ctx.save();
@@ -481,7 +535,7 @@ export function drawKing(ctx, x, y, w, h, opts = {}) {
 export function drawHero(ctx, x, y, w, h, opts = {}) {
   drawPortrait(ctx, x, y, w, h, 'hero', opts.variant ?? 0, false);
 }
-export function drawCatPortrait(ctx, x, y, w, h) { // roster slot 8: cat familiar
+function drawCatProc(ctx, x, y, w, h) { // roster slot 8: cat familiar
   ctx.save();
   ctx.fillStyle = grad(ctx, x, y, x + w, y + h, [[0, '#0a2a6e'], [0.55, '#8129E8'], [1, '#F32496']]);
   rr(ctx, x, y, w, h, 7); ctx.fill(); rr(ctx, x, y, w, h, 7); ctx.clip();
@@ -587,11 +641,16 @@ function enter(ctx, x, y, w, h) {
   ctx.translate(x + w / 2, y + (h - 302 * s) / 2);
   ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
 }
-export function drawFullBody(ctx, x, y, w, h, king, opts = {}) {
-  if (king) drawKingBody(ctx, x, y, w, h, opts); else drawHeroBody(ctx, x, y, w, h, opts);
+export function drawKingFull(ctx, x, y, w, h, opts = {}) {
+  const v = (opts.variant ?? 1) % 9;
+  const im = spr(v === 1 ? 'king' : `king-${v}`);
+  if (im) spriteFull(ctx, x, y, w, h, im, true); else drawKingBody(ctx, x, y, w, h, opts);
 }
-export function drawKingFull(ctx, x, y, w, h, opts = {}) { drawKingBody(ctx, x, y, w, h, opts); }
-export function drawHeroFull(ctx, x, y, w, h, opts = {}) { drawHeroBody(ctx, x, y, w, h, opts); }
+export function drawHeroFull(ctx, x, y, w, h, opts = {}) {
+  const v = (opts.variant ?? 0) % 7;
+  const im = spr(v === 0 ? 'hero' : `hero-${v}`);
+  if (im) spriteFull(ctx, x, y, w, h, im, false); else drawHeroBody(ctx, x, y, w, h, opts);
+}
 
 function drawHeroBody(ctx, x, y, w, h, opts = {}) {
   const v = HERO_ART[(opts.variant ?? 0) % 7];
