@@ -1,0 +1,71 @@
+# Your Discard Pile Wears a Crown — every card you play, the King plays back
+
+[![make.fun](https://make.fun/badge/best-card-game-20261218-0000.svg)](https://make.fun/bounty/best-card-game-20261218-0000)
+![rank](https://make.fun/badge/best-card-game-20261218-0000/meongs123/your-discard-pile-wears-a-crown/rank.svg)
+![reward](https://make.fun/badge/best-card-game-20261218-0000/meongs123/your-discard-pile-wears-a-crown/reward.svg)
+
+**288 inherited spells · 9 Kings · 1 shared deck · 6 keywords · 0 energy**
+
+One shared deck. Cast up to 3 spells a turn into the **Inheritance Queue** — the
+conveyor in the middle of the table — and the King casts the front card back at you
+on its weaker crimson face. Every card is two-faced: your mint face now, his crimson
+face later. The decision is never *whether* he inherits your spell, only *when* and
+*behind what*. Bury your Grave Meteor behind junk, seal it so it fizzles in his
+hands, or poison it so it wounds him instead.
+
+## The systems, enumerated
+
+- **288 forms, sim-true**: 24 base spells × 4 courts × 3 ranks, generated into a
+  registry; every strip number is read from `REGISTRY.length`. Courts differ in
+  effect, not colour: Ember burns, Tide draws, Thorn reflects, Gilt armours.
+- **6 keywords**: Sealed (he cannot cast it), Poisoned (it wounds him), Anchor
+  (holds the queue a turn), Free (doesn't count toward 3 casts), Heavy (+4 buried
+  behind 2+ cards), Echo (repeats beside its own court).
+- **The queue is public information**: every card carries a pinned label —
+  "HE CASTS THIS IN 2 TURNS −6" — plus NEXT/THEN, open deck composition per
+  court/rank, and the exact count of lethal cast-backs waiting. No memory burden.
+- **The King lies, and lies invert exactly**: he announces the next card ("A
+  HARMLESS SHIELD"); a false claim is always the precise opposite of the truth and
+  contradicts the pinned queue label, highlighted crimson. Read the label, invert
+  the lie.
+- **PLAN strip**: a knapsack-style subset+order search over your hand (node-budgeted)
+  recommends the cast sequence that maximises damage now minus his face later,
+  discounted by burial depth.
+- **Draft-then-build opening**: open 4 packs, keep 3 of 5, assemble the 20-card
+  shared deck he will inherit. Between Kings: draft 1-of-3 or remove your weakest
+  spell forever. The reward court you pick steers the next draft.
+- **Hidden Kings, visible rewards**: the next King's face is a glowing sigil whose
+  colour shows the reward court; reveal his identity and life for 3 coin, or gamble.
+- **Crown Edicts**: persistent run modifiers, always attributed in the inspector
+  ("+ EDICT: HEAVY CROWN…") — no hidden maths. Inspector-first UI shows both faces,
+  keyword, and every active modifier; duel log, coin toasts on every normal action,
+  chain-prompt setting (always/sometimes/never).
+- **9 Kings, boss every third**, the last casts two cards a turn. You start at 40
+  life; the first King at 16. One misread bluff hurts badly and visibly — it does
+  not end the run.
+- **Audit**: every run ends graded — damage dealt, your own cards cast back at you,
+  damage from your own spells, spells buried, lies read. Win and loss both on record.
+- **Deterministic**: seeded RNG everywhere (Fisher-Yates shuffle, weighted pack
+  draws); same seed + same choices = same run. `node tests/bot-sim.mjs` proves it
+  and plays 60 full bot runs headlessly.
+
+## Look
+
+Dark occult funereal, painterly ink: hatching, stippling, fog, candle glow, pale
+rim light on a masked King whose crown is made of your discarded cards. All art is
+procedural canvas, drawn from seeded strokes — no image assets. Crimson is danger
+and his face; mint is health and yours; amber is spent sparingly.
+
+## Run it
+
+```sh
+node serve.ts          # http://localhost:8080 — keyboard 1-5 cast, Space ends turn
+node tests/bot-sim.mjs # registry + determinism + 60 bot runs
+MAKEFUN_OUTPUT_DIR=out node main.ts   # hand-in: copies game/ + screenshots/, writes dossier.json
+```
+
+Static files under `game/`, zero dependencies, no network. Screenshots are staged
+deterministically with `?shot=1..4&seed=20261218` (see `shots.json`).
+
+Entered in [make.fun best-card-game-20261218-0000](https://make.fun/bounty/best-card-game-20261218-0000).
+MIT licensed.
