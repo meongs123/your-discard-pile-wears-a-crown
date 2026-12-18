@@ -163,22 +163,24 @@ function auditPanel(ctx, x, y, w, h, title, color, rows, grade) {
   text(ctx, title, x + 18, y + 30, 19, color, 'left', 900, 1);
   text(ctx, grade, x + w - 42, y + 52, 54, PAL.amber, 'center', 900, 0);
   text(ctx, 'GRADE', x + w - 42, y + 86, 10, PAL.dim, 'center', 800, 2);
-  let yy = y + 74;
+  let yy = y + 78;
   for (const [k, v, c] of rows) {
     text(ctx, k, x + 18, yy, 13.5, PAL.dim, 'left', 700, 1);
     text(ctx, String(v), x + w - 92, yy, 16, c ?? PAL.bone, 'right', 900, 0.6);
-    yy += 33;
+    yy += 36;
   }
+  text(ctx, 'QUEUE AUDITED · LIES INVERTED · NO HIDDEN MATHS', x + w / 2, y + h - 14, 9.5, PAL.dim, 'center', 800, 0.8);
 }
 function renderAudit(ctx, state, zones) {
   const g = gradeRun(state);
   if (state.shotMode === 4 && state.auditPair) {
     header(ctx, state, 'THE AUDIT — WIN AND LOSS, BOTH ON RECORD', `SEED ${state.seed}`);
     const [win, loss] = state.auditPair;
-    auditPanel(ctx, 14, 56, 362, 330, 'VICTORY — CROWN BURIED', PAL.mint, win.rows, win.grade);
-    auditPanel(ctx, 392, 56, 362, 330, 'DEATH — HE WORE IT WELL', PAL.crimson, loss.rows, loss.grade);
-    text(ctx, 'EVERY RUN IS AUDITED: WHAT YOU DEALT, WHAT YOUR OWN CARDS DEALT BACK TO YOU.', W / 2, 408, 13.5, PAL.amber, 'center', 800, 1);
-    strip(ctx, 440);
+    auditPanel(ctx, 14, 54, 362, 348, 'VICTORY — CROWN BURIED', PAL.mint, win.rows, win.grade);
+    auditPanel(ctx, 392, 54, 362, 348, 'DEATH — HE WORE IT WELL', PAL.crimson, loss.rows, loss.grade);
+    text(ctx, 'EVERY RUN IS AUDITED: WHAT YOU DEALT, WHAT YOUR OWN CARDS DEALT BACK TO YOU.', W / 2, 420, 13.5, PAL.amber, 'center', 800, 1);
+    strip(ctx, 452);
+    text(ctx, 'BURY IT BEHIND JUNK · SEAL IT · POISON IT — OR HE WEARS IT', W / 2, 470, 11, PAL.crimson, 'center', 800, 1.2);
     return;
   }
   const win = state.result === 'win';
@@ -242,7 +244,7 @@ function sidePanel(ctx, state, zones) {
     text(ctx, `${c.name} ${comp.byCourt[c.id]}`, 632 + (i % 2) * 68, 286 + Math.floor(i / 2) * 18, 12, c.color, 'left', 900, 0.8);
   });
   text(ctx, `RANKS I·II·III  ${comp.byRank.join(' · ')}`, 693, 330, 11, PAL.bone, 'center', 800, 0.8);
-  text(ctx, `⚠ ${comp.threats} LETHAL IN QUEUE`, 693, 350, 11, comp.threats ? PAL.crimson : PAL.mint, 'center', 900, 0.6);
+  text(ctx, `⚠ ${comp.threats} CAST-BACK ≥5 QUEUED`, 693, 350, 9.5, comp.threats ? PAL.crimson : PAL.mint, 'center', 900, 0.3);
   text(ctx, 'CHAIN PROMPT', 693, 374, 10, PAL.dim, 'center', 800, 1.6);
   ['always', 'sometimes', 'never'].forEach((mode, i) => {
     button(ctx, zones, 630 + i * 44, 386, 42, 20, ['ALL', 'SOME', 'NO'][i], 'chain', mode,
@@ -307,24 +309,26 @@ function renderDuel(ctx, state, zones) {
     if (!card) {
       ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(232,224,204,0.35)';
       ctx.strokeRect(x, qy, qw, qh); ctx.restore();
-      text(ctx, 'EMPTY', x + qw / 2, qy + qh / 2, 10, PAL.dim, 'center', 800, 1.6);
+      text(ctx, '?', x + qw / 2, qy + qh / 2 - 14, 22, PAL.dim, 'center', 900, 0);
+      text(ctx, 'EMPTY', x + qw / 2, qy + qh / 2 + 8, 10, PAL.dim, 'center', 800, 1.6);
+      text(ctx, `IN ${i + 1} TURNS`, x + qw / 2, qy + qh / 2 + 24, 8.5, PAL.amber, 'center', 800, 0.6);
       text(ctx, `#${i + 1}`, x + qw / 2, qy - 8, 10.5, PAL.dim, 'center', 800, 1);
       continue;
     }
     const f = formById(card.formId);
     const turns = i + 1;
-    const labelTop = f.keyword === 'Sealed' ? 'SEALED — HE CANNOT' : f.keyword === 'Poisoned' ? 'POISONED GIFT' : 'HE CASTS THIS';
+    const labelTop = f.keyword === 'Sealed' ? 'SEALED' : f.keyword === 'Poisoned' ? 'POISONED' : 'HE CASTS';
     const label = f.keyword === 'Sealed' ? 'IT FIZZLES' : f.keyword === 'Poisoned' ? `−${f.king} TO HIM` : `IN ${turns} TURN${turns > 1 ? 'S' : ''} −${f.king}`;
     const hot = f.king >= 5 && f.keyword !== 'Poisoned';
     if (hot) { ctx.save(); ctx.shadowColor = PAL.crimson; ctx.shadowBlur = 16; ctx.fillStyle = 'rgba(227,59,78,0.35)'; ctx.fillRect(x - 3, qy - 3, qw + 6, qh + 6); ctx.restore(); }
     drawCard(ctx, f, x, qy, qw, qh, { selected: state.selectedUid === card.uid });
     // pinned claim label above the card — never leaves the board
     ctx.fillStyle = hot ? 'rgba(120,10,24,0.95)' : 'rgba(10,9,8,0.92)';
-    const lw = 76;
+    const lw = 74;
     ctx.fillRect(x + qw / 2 - lw / 2, qy - 28, lw, 26);
     frame(ctx, x + qw / 2 - lw / 2, qy - 28, lw, 26, hot ? PAL.crimsonHot : courtOf(f.court).color, 0.9);
-    text(ctx, `#${i + 1} ${labelTop}`, x + qw / 2, qy - 21, 8.5, hot ? '#ffb3bc' : PAL.dim, 'center', 800, 0.4);
-    text(ctx, label, x + qw / 2, qy - 9, 11.5, hot ? '#ffe3e7' : PAL.bone, 'center', 900, 0.3);
+    text(ctx, `#${i + 1} ${labelTop}`, x + qw / 2, qy - 21, 8, hot ? '#ffb3bc' : PAL.dim, 'center', 800, 0.2);
+    text(ctx, label, x + qw / 2, qy - 9, 10.5, hot ? '#ffe3e7' : PAL.bone, 'center', 900, 0.1);
     zones.push({ x, y: qy, w: qw, h: qh, action: 'inspect', data: card.uid, label: f.name });
     // adjacency connector to the next card (Echo/Anchor live here)
     if (i < 4 && state.queue[i + 1]) {
@@ -350,24 +354,19 @@ function renderDuel(ctx, state, zones) {
   // Your hand
   state.hand.forEach((card, i) => {
     const f = formById(card.formId);
-    const x = 158 + i * 92, y = 342;
+    const x = 158 + i * 92, y = 338;
     const castable = f.keyword === 'Free' || state.castsLeft > 0;
     drawCard(ctx, f, x, y, 78, 90, { lift: true, selected: state.selectedUid === card.uid, dim: !castable });
     if (f.keyword === 'Free') text(ctx, 'FREE CAST', x + 39, y - 3, 9, PAL.amber, 'center', 900, 1);
     zones.push({ x, y, w: 78, h: 90, action: 'cast', data: card.uid, label: f.name });
   });
 
-  // flash banner when he casts your card back
+  // flash banner when he casts your card back — sits over the claim slot,
+  // never over the queue labels (the pinned evidence stays readable)
   if (state.flash) {
-    ctx.fillStyle = 'rgba(120,10,24,0.94)'; ctx.fillRect(150, 186, 468, 34);
-    frame(ctx, 150, 186, 468, 34, PAL.crimsonHot, 1);
-    text(ctx, state.flash.text, 384, 203, 19, '#ffe3e7', 'center', 900, 1.2);
-  }
-  if (state.shotMode === 2) {
-    // wordmark + roster of the 9 Kings (consequence shot)
-    panel(ctx, 150, 434, 468, 42);
-    text(ctx, KINGS.map((k, i) => `${i + 1}${k.boss ? '★' : ''}`).join('  '), 384, 448, 13, PAL.amber, 'center', 900, 2);
-    text(ctx, '9 KINGS · BOSS EVERY 3RD · THE LAST CASTS TWICE', 384, 466, 11, PAL.bone, 'center', 800, 1.2);
+    ctx.fillStyle = 'rgba(120,10,24,0.94)'; ctx.fillRect(150, 148, 468, 28);
+    frame(ctx, 150, 148, 468, 28, PAL.crimsonHot, 1);
+    text(ctx, state.flash.text, 384, 162, 17, '#ffe3e7', 'center', 900, 0.8);
   }
 
   // bottom strip: life totals, PLAN, phase buttons (only legal ones lit)
@@ -375,17 +374,21 @@ function renderDuel(ctx, state, zones) {
   text(ctx, `YOU ${Math.max(0, state.hp)}`, 12, 450, 22, PAL.mint, 'left', 900, 1);
   text(ctx, `/ ${PLAYER_MAX_HP} LIFE`, 12, 469, 9.5, PAL.dim, 'left', 800, 1.4);
   const plan = planBest(state);
+  const shortName = (n) => n.toUpperCase().split(' ').filter((w) => w !== 'THE').map((w) => (w.length > 7 ? w.slice(0, 6) + '.' : w)).join(' ');
   const planText = plan.seq.length
-    ? `PLAN ▸ ${plan.seq.map((c) => formById(c.formId).name.toUpperCase()).join(' → ')}  (NET ${plan.score >= 0 ? '+' : ''}${plan.score.toFixed(0)})`
+    ? `PLAN ▸ ${plan.seq.map((c) => shortName(formById(c.formId).name)).join(' → ')}  (NET ${plan.score >= 0 ? '+' : ''}${plan.score.toFixed(0)})`
     : 'PLAN ▸ END TURN — LET HIM INHERIT JUNK';
-  text(ctx, planText.slice(0, 46), 118, 450, 12.5, PAL.amber, 'left', 900, 0.5);
-  text(ctx, `DEALT ${state.stats.dealt} · OWN CARDS BACK ${state.stats.ownCastBack} · BURIED ${state.stats.buried} · SEED ${state.seed}`,
-    118, 468, 10.5, PAL.dim, 'left', 700, 0.8);
-  button(ctx, zones, 520, 442, 150, 30, 'END TURN — HE INHERITS', 'end-turn', null, { hot: true, size: 11.5 });
+  if (state.shotMode !== 2) {
+    text(ctx, planText.slice(0, 58), 118, 450, 10, PAL.amber, 'left', 900, 0.2);
+    text(ctx, `DEALT ${state.stats.dealt} · OWN CARDS BACK ${state.stats.ownCastBack} · BURIED ${state.stats.buried} · SEED ${state.seed}`,
+      118, 468, 10.5, PAL.dim, 'left', 700, 0.8);
+  }
+  button(ctx, zones, 520, 442, 150, 30, 'END TURN ▸ HE INHERITS', 'end-turn', null, { hot: true, size: 10.5 });
   button(ctx, zones, 676, 442, 84, 30, `CODEX ${REGISTRY.length}`, 'codex', null, { mint: true, size: 11 });
   if (state.shotMode === 2) {
-    panel(ctx, 104, 436, 410, 42);
-    text(ctx, KINGS.map((k, i) => `${i + 1}${k.boss ? '★' : ''} ${k.hp}`).join('   '), 309, 449, 11, PAL.amber, 'center', 900, 1);
-    text(ctx, '9 KINGS · BOSS EVERY 3RD · THE LAST CASTS TWICE', 309, 466, 10, PAL.bone, 'center', 800, 1);
+    // roster of the 9 Kings with sim-true life totals, clear of both buttons
+    panel(ctx, 112, 436, 400, 42);
+    text(ctx, KINGS.map((k, i) => `${i + 1}${k.boss ? '★' : ''} ${k.hp}`).join('   '), 312, 449, 11, PAL.amber, 'center', 900, 0.8);
+    text(ctx, '9 KINGS · BOSS EVERY 3RD · THE LAST CASTS TWICE', 312, 466, 10, PAL.bone, 'center', 800, 0.8);
   }
 }

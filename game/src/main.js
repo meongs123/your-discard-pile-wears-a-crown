@@ -23,10 +23,11 @@ const card = (name, court) => ({ uid: uid++, formId: byName(name, court).id, anc
 
 function stageDuelBase() {
   state.screen = 'duel';
-  state.kingIndex = 1; state.kingMaxHp = 16; state.kingHp = 14; state.hp = 34;
+  state.kingIndex = 1; state.kingMaxHp = KINGS[1].hp; state.kingHp = 14; state.hp = 34;
   state.coins = 9; state.turn = 4; state.castsLeft = 2;
   state.edicts = [{ id: 'heavy-crown', name: 'EDICT: HEAVY CROWN', text: 'Heavy cards hit +2 more when buried.', apply: 'heavy' }];
-  state.deck = Array.from({ length: 11 }, (_, i) => card(['Salt Confetti', 'Widow Bell', 'Iron Psalm', 'Funeral Coin'][i % 4], ['tide', 'thorn', 'gilt', 'ember'][i % 4]));
+  // 10 in deck + 5 hand + 5 queue = the full 20-card shared deck, open on the table
+  state.deck = Array.from({ length: 10 }, (_, i) => card(['Salt Confetti', 'Widow Bell', 'Iron Psalm', 'Funeral Coin'][i % 4], ['tide', 'thorn', 'gilt', 'ember'][i % 4]));
   state.kingHand = [card('Grave Meteor', 'ember'), card('Sour Vintage', 'tide'), card('Thorn Abacus', 'thorn'), card('Funeral Coin', 'gilt')];
   state.log = [];
   log(state, 'You cast Grave Meteor 9 → queue #2, buried behind junk.', 'mint');
@@ -42,12 +43,12 @@ function stageShot1() {
     card('Coffin Key', 'gilt'), card('Sour Vintage', 'tide')];
   state.hand = [card('Drowned Crown', 'ember'), card('Moth Confession', 'thorn'), card('Iron Psalm', 'gilt'),
     card('Pale Serpent', 'tide'), card('The Ninth Bell', 'ember')];
-  state.claim = { text: 'KING CLAIMS NEXT: A HARMLESS SHIELD', lie: true, contradiction: true };
+  state.claim = { text: 'KING CLAIMS: HARMLESS SHIELD', lie: true, contradiction: true };
   state.selectedUid = state.queue[1].uid;
   state.toasts = [{ text: '+2 coin · buried', kind: 'coin', t: 0 }];
   state.stats = { dealt: 23, ownCastBack: 2, ownDamageTaken: 5, buried: 1, kingsKilled: 1, liesRead: 1 };
 }
-// Shot 2 — THE CONSEQUENCE: he casts your buried Meteor II back for −14.
+// Shot 2 — THE CONSEQUENCE: he casts your buried Meteor II back for −9 (codex face).
 function stageShot2() {
   stageDuelBase();
   state.shotMode = 2;
@@ -55,10 +56,12 @@ function stageShot2() {
   state.queue = [card('Salt Confetti', 'tide'), card('Coffin Key', 'gilt'), card('Sour Vintage', 'tide')];
   state.hand = [card('Widow Bell', 'thorn'), card('Moth Confession', 'ember'), card('Bone Orchard', 'gilt'),
     card('Ash Confession', 'thorn'), card('Confetti Plague', 'tide')];
-  state.flash = { text: 'HE CASTS YOUR GRAVE METEOR II BACK −8', t: 0 };
-  state.claim = { text: 'KING CLAIMS NEXT: AN ATTACK', lie: false, contradiction: false };
+  // queue shrank to 3, so 12 remain in deck: open composition still totals 20
+  state.deck.push(card('Iron Psalm', 'gilt'), card('Funeral Coin', 'ember'));
+  state.flash = { text: 'HE CASTS YOUR GRAVE METEOR II BACK −9', t: 0 };
+  state.claim = { text: 'KING CLAIMS: AN ATTACK', lie: false, contradiction: false };
   state.selectedUid = state.hand[0].uid;
-  log(state, 'He casts YOUR Grave Meteor II back: −8 life.', 'crimson');
+  log(state, 'He casts YOUR Grave Meteor II back: −9 life.', 'crimson');
   log(state, 'His lie inverted: the label told the truth.', 'amber');
   log(state, '+1 coin · survived your own spell', 'amber');
   state.stats = { dealt: 31, ownCastBack: 3, ownDamageTaken: 14, buried: 2, kingsKilled: 1, liesRead: 2 };

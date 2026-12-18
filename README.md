@@ -23,7 +23,7 @@ hands, or poison it so it wounds him instead.
   behind 2+ cards), Echo (repeats beside its own court).
 - **The queue is public information**: every card carries a pinned label —
   "HE CASTS THIS IN 2 TURNS −6" — plus NEXT/THEN, open deck composition per
-  court/rank, and the exact count of lethal cast-backs waiting. No memory burden.
+  court/rank, and the exact count of heavy (≥5) cast-backs waiting. No memory burden.
 - **The King lies, and lies invert exactly**: he announces the next card ("A
   HARMLESS SHIELD"); a false claim is always the precise opposite of the truth and
   contradicts the pinned queue label, highlighted crimson. Read the label, invert
@@ -31,8 +31,9 @@ hands, or poison it so it wounds him instead.
 - **PLAN strip**: a knapsack-style subset+order search over your hand (node-budgeted)
   recommends the cast sequence that maximises damage now minus his face later,
   discounted by burial depth.
-- **Draft-then-build opening**: open 4 packs, keep 3 of 5, assemble the 20-card
-  shared deck he will inherit. Between Kings: draft 1-of-3 or remove your weakest
+- **Draft-then-build opening**: open 4 packs, keep 3 of 5 (12 drafted spells),
+  seeded commons top the shared deck up to the 20 cards he will inherit.
+  Between Kings: draft 1-of-3 or remove your weakest
   spell forever. The reward court you pick steers the next draft.
 - **Hidden Kings, visible rewards**: the next King's face is a glowing sigil whose
   colour shows the reward court; reveal his identity and life for 3 coin, or gamble.
@@ -43,7 +44,8 @@ hands, or poison it so it wounds him instead.
 - **9 Kings, boss every third**, the last casts two cards a turn. You start at 40
   life; the first King at 16. One misread bluff hurts badly and visibly — it does
   not end the run.
-- **Audit**: every run ends graded — damage dealt, your own cards cast back at you,
+- **Audit**: every run ends graded — damage dealt (overkill counted), your own
+  cards cast back at you,
   damage from your own spells, spells buried, lies read. Win and loss both on record.
 - **Deterministic**: seeded RNG everywhere (Fisher-Yates shuffle, weighted pack
   draws); same seed + same choices = same run. `node tests/bot-sim.mjs` proves it

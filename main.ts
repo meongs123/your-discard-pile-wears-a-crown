@@ -5,6 +5,8 @@
 // x 3 ranks), 9 Kings, 6 keywords, zero energy. Deterministic seeded simulation,
 // procedural painterly-ink canvas art, no dependencies, fully offline.
 //
+// Revision: queue labels, roster strip and audit panel were tightened after QC so
+// every pinned claim stays inside its frame at judge size and at 300px.
 // This program only hands the game in: it copies game/ and screenshots/ beside this
 // file into the output directory and writes dossier.json with the vendored library.
 // It builds nothing and writes nothing into the repository, so it runs cleanly in a

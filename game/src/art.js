@@ -314,15 +314,20 @@ export function drawCard(ctx, form, x, y, w, h, opts = {}) {
   ctx.fillStyle = court.color; ctx.fillRect(x, y, w, 3);
   frame(ctx, x, y, w, h, opts.selected ? PAL.amber : PAL.bone, opts.selected ? 1 : 0.65);
   if (opts.selected) frame(ctx, x - 2, y - 2, w + 4, h + 4, PAL.amber, 0.8);
-  // name (condensed uppercase, wrapped to 2 lines max)
-  const nameSize = Math.max(8, Math.min(12, w * 0.145));
+  // name (condensed uppercase, wrapped to 2 lines max, shrunk to fit the frame)
+  let nameSize = Math.max(8, Math.min(12, w * 0.145));
   const words = form.name.toUpperCase().split(' ');
   const lines = [''];
   for (const wd of words) {
     if ((lines[lines.length - 1] + ' ' + wd).trim().length > (w > 95 ? 14 : 9) && lines.length < 2) lines.push(wd);
     else lines[lines.length - 1] = (lines[lines.length - 1] + ' ' + wd).trim();
   }
-  lines.forEach((ln, i) => text(ctx, ln, x + w / 2, y + 10 + i * (nameSize + 1), nameSize, PAL.bone, 'center', 800, 0.4));
+  ctx.font = `800 ${nameSize}px ${FONT}`;
+  while (nameSize > 7.5 && lines.some((ln) => ctx.measureText(ln).width > w - 8)) {
+    nameSize -= 0.5;
+    ctx.font = `800 ${nameSize}px ${FONT}`;
+  }
+  lines.forEach((ln, i) => text(ctx, ln, x + w / 2, y + 10 + i * (nameSize + 1), nameSize, PAL.bone, 'center', 800, 0.2));
   // court + rank + cost pips top corners
   text(ctx, `${court.name} ${'I'.repeat(form.rank + 1)}`, x + w / 2, y + h * 0.705, Math.max(7, w * 0.105), court.color, 'center', 800, 1.2);
   // keyword tag
