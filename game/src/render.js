@@ -53,7 +53,7 @@ function renderTitle(ctx, state, zones) {
   text(ctx, 'YOUR FACE (MINT)  vs  HIS FACE (CRIMSON)', 36, 376, 12.5, PAL.amber, 'left', 800, 1.4);
   button(ctx, zones, 36, 392, 210, 36, '▶  START THE RUN', 'start', null, { hot: true, size: 15 });
   button(ctx, zones, 258, 392, 190, 36, `CODEX · ${REGISTRY.length} FORMS`, 'codex', null, { mint: true, size: 13 });
-  text(ctx, `YOU ${PLAYER_MAX_HP} LIFE  •  FIRST KING 14  •  9 KINGS  •  HIS LIES INVERT EXACTLY`, 36, 446, 12, PAL.dim, 'left', 700, 1.2);
+  text(ctx, `YOU ${PLAYER_MAX_HP} LIFE  •  FIRST KING 16  •  9 KINGS  •  HIS LIES INVERT EXACTLY`, 36, 446, 12, PAL.dim, 'left', 700, 1.2);
   strip(ctx, 468);
 }
 
