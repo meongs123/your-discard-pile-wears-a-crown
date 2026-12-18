@@ -22,7 +22,7 @@ hands, or poison it so it wounds him instead.
   (holds the queue a turn), Free (doesn't count toward 3 casts), Heavy (+4 buried
   behind 2+ cards), Echo (repeats beside its own court).
 - **The queue is public information**: every card carries a pinned label —
-  "HE CASTS THIS IN 2 TURNS −13" — plus NEXT/THEN, open deck composition per
+  "#2 HE CASTS THIS / IN 2 TURNS −13" — plus NEXT/THEN, open deck composition per
   court/rank, and the exact count of heavy (≥5) cast-backs waiting. No memory burden.
 - **The King lies, and lies invert exactly**: he announces the next card ("A
   HARMLESS SHIELD"); a false claim is always the precise opposite of the truth and
@@ -58,15 +58,16 @@ hands, or poison it so it wounds him instead.
 Original anime duelists, cel-shaded with thick outlines and rim light: the
 King is a platinum-maned royal antagonist in a tilted gold crown, a halo fan
 of your discarded cards behind his head; you are the cyan-maned hero with a
-gold circlet and streaming scarf, card raised. They duel in a saturated arena
-— cyan-to-magenta sky, sunburst, cel clouds, stadium crowd, court banners,
-glowing floor ring, speed lines and confetti. Cards are glossy original
-anime trading cards: burst-ray art windows, a bold spell creature plus a
+gold circlet and an orange scarf. Behind the duel table sits a saturated
+cyan-to-magenta gradient backdrop with a sunburst and half-strength confetti.
+Cards are glossy original anime trading cards: burst-ray art windows, a bold spell creature plus a
 chibi court familiar (flame imp, wave sprite, vine imp, coin imp), rarity
 stars, holo shine, and the two face numbers in big corner discs. All art is
 procedural canvas from seeded strokes, no image assets. Crimson is danger
 and his face; mint-cyan is health and yours; gold is gilt. The duel table
-owns the whole frame; hook, queue countdowns and NEXT/THEN read at 300px.
+owns the whole frame; the hook band and the NEXT/THEN strip are sized for a
+300px thumbnail, and each queue card pins its turn and damage in a label
+above it.
 
 ## Run it
 

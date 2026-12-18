@@ -61,7 +61,7 @@ function stageShot2() {
     card('Iron Psalm', 'gilt'), card('Funeral Coin', 'ember')];
   state.hand = [card('Widow Bell', 'thorn'), card('Moth Confession', 'ember'), card('Bone Orchard', 'gilt'),
     card('Ash Confession', 'thorn'), card('Confetti Plague', 'tide')];
-  state.flash = { text: 'HE CASTS YOUR GRAVE METEOR II BACK −13', t: 0 };
+  state.flash = { text: 'HE CAST YOUR GRAVE METEOR II BACK −13', t: 0 };
   state.claim = { text: 'KING CLAIMS: AN ATTACK', lie: false, contradiction: false };
   state.selectedUid = state.hand[0].uid;
   log(state, 'He casts YOUR Grave Meteor II back: −13 life.', 'crimson');

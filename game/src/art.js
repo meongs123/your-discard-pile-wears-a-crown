@@ -184,6 +184,7 @@ export function drawBackground(ctx, W, H, seed = 7) {
     ctx.lineTo(x1 + Math.cos(a) * (16 + rng.next() * 34), y1 + Math.sin(a) * (10 + rng.next() * 20));
     ctx.stroke();
   }
+  ctx.save(); ctx.globalAlpha = 0.5; // confetti at half strength, behind the labels
   for (let i = 0; i < 90; i++) {
     const x = rng.next() * W, y = rng.next() * H;
     if (i % 3 === 0) sparkle(ctx, x, y, 3 + rng.next() * 6, ['#ffffff', '#ffd23e', '#8ff5ff'][i % 3]);
@@ -193,6 +194,7 @@ export function drawBackground(ctx, W, H, seed = 7) {
       ctx.fillRect(-3.4, -1.7, 6.8, 3.4); ctx.restore();
     }
   }
+  ctx.restore();
 }
 
 
@@ -961,7 +963,7 @@ export function drawCard(ctx, form, x, y, w, h, opts = {}) {
   }
   ctx.restore();
   drawMotif(ctx, form.motif, ax + 1, ay + 1, aw - 2, ah - 2, form.court, form.artSeed);
-  if (Math.min(aw, ah) >= 34) drawFamiliar(ctx, form.court, ax + aw * 0.855, ay + ah * 0.78, Math.min(aw, ah) * 0.185);
+  if (Math.min(aw, ah) >= 34) drawFamiliar(ctx, form.court, ax + aw * 0.83, ay + ah * 0.74, Math.min(aw, ah) * 0.2775);
   ctx.restore();
   ctx.strokeStyle = '#191238'; ctx.lineWidth = 2; rr(ctx, ax, ay, aw, ah, 6); ctx.stroke();
   ctx.strokeStyle = 'rgba(255,247,230,0.9)'; ctx.lineWidth = 1.2; rr(ctx, ax + 2.5, ay + 2.5, aw - 5, ah - 5, 5); ctx.stroke();

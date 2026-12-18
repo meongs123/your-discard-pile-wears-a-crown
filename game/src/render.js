@@ -258,7 +258,7 @@ function renderDuel(ctx, state, zones) {
   text(ctx, 'EVERY CARD YOU PLAY, THE KING PLAYS BACK', W / 2, 45, 25, '#ffffff', 'center', 900, 1.4);
 
   // ---- right rail: the King, BIG, then his life plate, PLAN, buttons ----
-  drawKing(ctx, 600, 62, 156, 188, { seed: 50 + state.kingIndex * 13, boss: king.boss });
+  drawKing(ctx, 582, 62, 156, 188, { seed: 50 + state.kingIndex * 13, boss: king.boss });
   plate(ctx, 594, 252, 168, 52, '#fff7e6', PAL.crimson);
   text(ctx, king.name, 678, 264, 12.5, PAL.darkText, 'center', 900, 0.3);
   text(ctx, `KING ${Math.max(0, state.kingHp)}/${state.kingMaxHp}`, 678, 288, 25, '#d9043d', 'center', 900, 0.8);
@@ -307,15 +307,15 @@ function renderDuel(ctx, state, zones) {
   button(ctx, zones, 594, 446, 168, 28, `CODEX ${REGISTRY.length} · ● ${state.coins}`, 'codex', null, { mint: true, size: 13 });
 
   // ---- top-left: his hand sigils + big state badges + log/composition strip ----
-  drawHero(ctx, 8, 60, 72, 100, { noArm: true });
-  plate(ctx, 10, 140, 68, 18, '#0a9e7e', '#b8fff0');
-  text(ctx, 'YOU', 44, 149, 13, '#ffffff', 'center', 900, 2);
+  drawHero(ctx, 2, 48, 105, 140, { noArm: true });
+  plate(ctx, 16, 142, 72, 17, '#0a9e7e', '#b8fff0');
+  text(ctx, 'YOU', 52, 150.5, 13, '#ffffff', 'center', 900, 2);
   for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1]])
-    text(ctx, 'HIS HAND — THREAT COURT', 86 + ox, 70 + oy, 12, '#1d1446', 'left', 900, 0.8);
-  text(ctx, 'HIS HAND — THREAT COURT', 86, 70, 12, PAL.bone, 'left', 900, 0.8);
+    text(ctx, 'HIS HAND — THREAT COURT', 104 + ox, 70 + oy, 12, '#1d1446', 'left', 900, 0.8);
+  text(ctx, 'HIS HAND — THREAT COURT', 104, 70, 12, PAL.bone, 'left', 900, 0.8);
   state.kingHand.forEach((card, i) => {
     const f = formById(card.formId);
-    drawSigilCard(ctx, 86 + i * 51, 78, 46, 80, courtOf(f.court).color, courtOf(f.court).name, f.court);
+    drawSigilCard(ctx, 104 + i * 47, 78, 44, 80, courtOf(f.court).color, courtOf(f.court).name, f.court);
   });
   const badges = [
     [`YOU ${Math.max(0, state.hp)}`, `/${PLAYER_MAX_HP} LIFE`, '#0a9e7e'],
