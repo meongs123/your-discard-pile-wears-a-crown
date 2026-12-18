@@ -23,6 +23,9 @@ export function newRun(seed) {
     stats: { dealt: 0, ownCastBack: 0, ownDamageTaken: 0, buried: 0, kingsKilled: 0, liesRead: 0 },
     result: null, lossCause: '', selectedUid: null, hoverUid: null, codexCourt: 'all', codexRank: 'all',
     lastCast: null, flash: null,
+    // duel-field state (visual, no balance effect): familiar tokens on the
+    // two monster zones, phase indicator, chain stack, last damage number.
+    fieldYou: [], fieldKing: [], phase: 'MAIN', chain: [], lastDamage: null,
   };
 }
 
@@ -102,6 +105,7 @@ export function startDuel(state, hpOverride) {
   state.kingMaxHp = hpOverride ?? king.hp; state.kingHp = state.kingMaxHp;
   state.deck.push(...state.hand, ...state.queue, ...state.discard);
   state.queue = []; state.discard = []; state.hand = [];
+  state.fieldYou = []; state.fieldKing = []; state.chain = []; state.lastDamage = null; state.phase = 'MAIN';
   state.rng.shuffle(state.deck);
   drawTo(state, HAND_SIZE);
   state.kingHand = Array.from({ length: 4 }, () => inst(state.rng.pick(REGISTRY).id));
@@ -159,6 +163,11 @@ export function castCard(state, uid) {
   }
   applyFace(state, form, power, 'you');
   state.queue.push(card);
+  state.phase = 'MAIN';
+  state.fieldYou.push({ uid: card.uid, formId: card.formId });
+  if (state.fieldYou.length > 5) state.fieldYou.shift();
+  state.lastDamage = { amount: power, target: 'king', label: form.name.toUpperCase() };
+  state.chain = [{ text: `CHAIN 1 · YOU CAST ${form.baseName.toUpperCase()} ${power}`, kind: 'mint' }];
   state.lastCast = { uid: card.uid, face: 'you', power };
   const coinGain = 1 + (hasEdict(state, 'coin') ? 1 : 0);
   state.coins += coinGain; toast(state, `+${coinGain} coin · cast ${form.name}`);
@@ -201,6 +210,7 @@ function applyFace(state, form, power, who) {
 // ---- end turn: the King casts the front of YOUR queue back at you ----
 export function endTurn(state) {
   const king = KINGS[state.kingIndex];
+  state.phase = 'CAST-BACK';
   for (let n = 0; n < king.casts; n++) {
     const card = state.queue[0];
     if (!card) break;
@@ -229,11 +239,17 @@ export function endTurn(state) {
       if (state.hp > 0) { toast(state, '+1 coin · survived your own spell'); state.coins += 1; }
     }
     state.discard.push(card);
+    state.fieldYou = state.fieldYou.filter((t) => t.uid !== card.uid);
+    state.fieldKing.push({ uid: card.uid, formId: card.formId });
+    if (state.fieldKing.length > 5) state.fieldKing.shift();
+    state.lastDamage = { amount: form.king, target: form.keyword === 'Poisoned' ? 'king' : 'you', label: form.name.toUpperCase() };
+    state.chain = [{ text: `CHAIN 1 · HE CASTS ${form.baseName.toUpperCase()} ${form.keyword === 'Sealed' ? 'FIZZLES' : `−${form.king}`}`, kind: 'crimson' },
+      ...(state.claim?.lie ? [{ text: 'CHAIN 2 · LIE INVERTED — TRUE', kind: 'amber' }] : [])];
     if (state.claim?.lie) { state.stats.liesRead++; log(state, 'His lie inverted: the label told the truth.', 'amber'); }
   }
   if (state.kingHp <= 0) return kingDies(state);
   if (state.hp <= 0) return playerDies(state, 'Your own discard pile executed you.');
-  state.turn++; state.castsLeft = CASTS_PER_TURN;
+  state.turn++; state.castsLeft = CASTS_PER_TURN; state.phase = 'MAIN';
   drawTo(state, HAND_SIZE);
   makeClaim(state);
 }
@@ -269,11 +285,11 @@ export function removeFromDeck(state, uid) {
 export function composition(state) {
   const byCourt = { ember: 0, tide: 0, thorn: 0, gilt: 0 };
   const byRank = [0, 0, 0];
-  for (const c of [...state.deck, ...state.hand, ...state.queue]) {
+  for (const c of [...state.deck, ...state.hand, ...state.queue, ...state.discard]) {
     const f = formById(c.formId); byCourt[f.court]++; byRank[f.rank]++;
   }
   const threats = state.queue.filter((c) => formById(c.formId).king >= 5).length;
-  return { byCourt, byRank, threats, total: state.deck.length + state.hand.length + state.queue.length };
+  return { byCourt, byRank, threats, total: state.deck.length + state.hand.length + state.queue.length + state.discard.length };
 }
 
 // ---- PLAN strip: knapsack-style subset+order search under a node budget ----

@@ -10,7 +10,8 @@ import { sfx } from './audio.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
-canvas.width = W; canvas.height = H;
+// Supersample 2x then CSS-downscale: smooth anti-aliased curves, no blocky edges.
+canvas.width = W * 2; canvas.height = H * 2; ctx.scale(2, 2);
 const zones = [];
 const params = new URLSearchParams(location.search);
 const seed = Number(params.get('seed') ?? 20261218) >>> 0;
@@ -26,14 +27,18 @@ function stageDuelBase() {
   state.kingIndex = 1; state.kingMaxHp = KINGS[1].hp; state.kingHp = 27; state.hp = 34;
   state.coins = 9; state.turn = 4; state.castsLeft = 2;
   state.edicts = [{ id: 'heavy-crown', name: 'EDICT: HEAVY CROWN', text: 'Heavy cards hit +2 more when buried.', apply: 'heavy' }];
-  // 10 in deck + 5 hand + 5 queue = the full 20-card shared deck, open on the table
-  state.deck = Array.from({ length: 10 }, (_, i) => card(['Salt Confetti', 'Widow Bell II', 'Iron Psalm', 'Funeral Coin III'][i % 4], ['tide', 'thorn', 'gilt', 'ember'][i % 4]));
+  // 7 deck + 5 hand + 5 queue + 3 discard = the full 20-card shared deck, open
+  state.deck = Array.from({ length: 7 }, (_, i) => card(['Salt Confetti', 'Widow Bell II', 'Iron Psalm', 'Funeral Coin III'][i % 4], ['tide', 'thorn', 'gilt', 'ember'][i % 4]));
+  state.discard = [card('Candle Tax', 'ember'), card('Funeral Coin', 'gilt'), card('Moth Confession', 'tide')];
+  state.phase = 'MAIN';
   state.kingHand = [card('Grave Meteor', 'ember'), card('Sour Vintage', 'tide'), card('Thorn Abacus', 'thorn'), card('Funeral Coin', 'gilt')];
   state.log = [];
-  log(state, 'You cast Grave Meteor II 14 → queue #2, buried behind junk.', 'mint');
-  log(state, 'His claim contradicts the queue label. Lies invert exactly.', 'crimson');
-  log(state, 'Echo adjacency: Widow Bell repeats for 3.', 'violet');
+  log(state, 'You cast Grave Meteor II 14 → #2.', 'mint');
+  log(state, 'His claim contradicts the label.', 'crimson');
+  log(state, 'Echo: Widow Bell repeats 3.', 'violet');
   log(state, '+2 coin · buried behind junk', 'amber');
+  log(state, 'Sealed Coffin Key at #4.', 'bone');
+  log(state, 'PLAN: bury heavy, seal rest.', 'amber');
 }
 
 // Shot 1 — THE DECISION: Meteor at queue #2, pinned label, lying King, PLAN strip.
@@ -46,7 +51,12 @@ function stageShot1() {
     card('Pale Serpent', 'tide'), card('The Ninth Bell', 'ember')];
   state.claim = { text: 'KING CLAIMS: HARMLESS SHIELD', lie: true, contradiction: true };
   state.selectedUid = state.queue[1].uid;
-  state.toasts = [{ text: '+2 coin · buried', kind: 'coin', t: 0 }];
+  state.fieldYou = state.queue.map((c) => ({ uid: c.uid, formId: c.formId }));
+  state.fieldKing = state.discard.map((c) => ({ uid: c.uid, formId: c.formId }));
+  state.lastDamage = { amount: 14, target: 'king', label: 'GRAVE METEOR II' };
+  state.chain = [{ text: 'CHAIN 1 · YOU CAST METEOR II 14', kind: 'mint' },
+    { text: 'CHAIN 2 · ECHO REPEATS 3', kind: 'violet' }];
+  state.toasts = [{ text: '+2 coin · buried behind junk', kind: 'coin', t: 0 }];
   state.stats = { dealt: 23, ownCastBack: 2, ownDamageTaken: 5, buried: 1, kingsKilled: 1, liesRead: 1 };
 }
 // Shot 2 — THE CONSEQUENCE: he casts your buried Meteor II back for −13 (90% face).
@@ -54,19 +64,27 @@ function stageShot2() {
   stageDuelBase();
   state.shotMode = 2;
   state.hp = 21; state.kingHp = 18; state.turn = 6; state.castsLeft = 3;
-  // Queue refilled to 5 after his cast-back: the two tail cards are the same
-  // Iron Psalm / Funeral Coin that used to pad the deck, so the open
-  // composition (10 deck + 5 hand + 5 queue = 20) is unchanged and sim-true.
+  // Queue refilled to 5 after his cast-back; the Meteor joins the discard.
+  // Open composition stays sim-true: 6 deck + 5 hand + 5 queue + 4 discard = 20.
+  state.deck = state.deck.slice(0, 6);
+  state.discard = [...state.discard, card('Grave Meteor II', 'ember')];
+  state.phase = 'CAST-BACK';
   state.queue = [card('Salt Confetti', 'tide'), card('Coffin Key', 'gilt'), card('Sour Vintage', 'tide'),
     card('Iron Psalm', 'gilt'), card('Funeral Coin', 'ember')];
   state.hand = [card('Widow Bell', 'thorn'), card('Moth Confession', 'ember'), card('Bone Orchard', 'gilt'),
     card('Ash Confession', 'thorn'), card('Confetti Plague', 'tide')];
-  state.flash = { text: 'HE CAST YOUR GRAVE METEOR II BACK −13', t: 0 };
+  state.flash = { text: 'HE CAST YOUR METEOR II BACK −13', t: 0 };
   state.claim = { text: 'KING CLAIMS: AN ATTACK', lie: false, contradiction: false };
   state.selectedUid = state.hand[0].uid;
-  log(state, 'He casts YOUR Grave Meteor II back: −13 life.', 'crimson');
-  log(state, 'His lie inverted: the label told the truth.', 'amber');
-  log(state, '+1 coin · survived your own spell', 'amber');
+  state.fieldYou = state.queue.map((c) => ({ uid: c.uid, formId: c.formId }));
+  state.fieldKing = state.discard.map((c) => ({ uid: c.uid, formId: c.formId }));
+  state.lastDamage = { amount: 13, target: 'you', label: 'GRAVE METEOR II' };
+  state.chain = [{ text: 'CHAIN 1 · HE CASTS METEOR II −13', kind: 'crimson' },
+    { text: 'CHAIN 2 · LIE INVERTED — TRUE', kind: 'amber' }];
+  state.toasts = [{ text: '+1 coin · survived your own spell', kind: 'coin', t: 0 }];
+  log(state, 'He casts YOUR Meteor II: −13.', 'crimson');
+  log(state, 'His lie inverted: label true.', 'amber');
+  log(state, '+1 coin · survived it.', 'amber');
   state.stats = { dealt: 47, ownCastBack: 3, ownDamageTaken: 19, buried: 2, kingsKilled: 1, liesRead: 2 };
 }
 // Shot 3 — THE SCALE: codex grid over the full 288-form registry.

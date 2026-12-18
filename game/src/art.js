@@ -868,7 +868,7 @@ export function drawMotif(ctx, motif, x, y, w, h, courtId, seed) {
 // Chibi court familiar: a tiny original anime spirit per court, big eyes and
 // all, riding the corner of the card art. Ember = flame imp, Tide = wave
 // sprite, Thorn = vine imp, Gilt = coin imp.
-function drawFamiliar(ctx, courtId, cx, cy, r) {
+export function drawFamiliar(ctx, courtId, cx, cy, r) {
   const cols = { ember: ['#ff8a1f', '#d9043d'], tide: ['#2ad8ff', '#2547e8'],
     thorn: ['#c86bff', '#5b1fd6'], gilt: ['#ffd23e', '#f06400'] }[courtId] ?? ['#ff8a1f', '#d9043d'];
   ctx.save();
@@ -1089,12 +1089,182 @@ export function drawSigilCard(ctx, x, y, w, h, color, label, courtId) {
   ctx.restore();
 }
 
+// ---- FULL-BODY duelists, smooth edition: flowing bezier coat tails, tapered
+// gradient legs, rounded boots, soft ground shadow. No boxes, no pixel steps —
+// every silhouette is a curve, shaded with soft multi-layer gradients. The
+// cel bust (hair, face, jacket, card arm) rides on top of the legs.
+export function drawFullBody(ctx, x, y, w, h, king, opts = {}) {
+  const cx = x + w / 2, hipY = y + h * 0.545, footY = y + h - 4;
+  const u = w / 120;
+  ctx.save();
+  // soft elliptical ground shadow
+  const sg = ctx.createRadialGradient(cx, footY, 2, cx, footY, w * 0.52);
+  sg.addColorStop(0, 'rgba(24,10,60,0.55)'); sg.addColorStop(0.7, 'rgba(24,10,60,0.28)');
+  sg.addColorStop(1, 'rgba(24,10,60,0)');
+  ctx.fillStyle = sg;
+  ctx.beginPath(); ctx.ellipse(cx, footY, w * 0.52, h * 0.035, 0, 0, 7); ctx.fill();
+  // flowing coat / cape tails behind the legs (smooth S-curves)
+  const tailCols = king ? ['#c40f3d', '#7a0a38'] : ['#0d8a6e', '#075e57'];
+  for (const s of [-1, 1]) {
+    const tg = ctx.createLinearGradient(cx, hipY, cx + s * w * 0.5, footY);
+    tg.addColorStop(0, tailCols[0]); tg.addColorStop(1, tailCols[1]);
+    ctx.fillStyle = tg; ctx.strokeStyle = '#191238'; ctx.lineWidth = Math.max(1.6, 2.4 * u);
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx + s * w * 0.10, hipY - h * 0.06);
+    ctx.bezierCurveTo(cx + s * w * 0.52, hipY + h * 0.10, cx + s * w * 0.46, hipY + h * 0.30,
+      cx + s * w * 0.34, footY - h * 0.015);
+    ctx.bezierCurveTo(cx + s * w * 0.24, footY - h * 0.10, cx + s * w * 0.20, hipY + h * 0.22,
+      cx + s * w * 0.06, hipY + h * 0.10);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // gold / mint trim sweep along the tail edge
+    ctx.strokeStyle = king ? 'rgba(255,194,31,0.95)' : 'rgba(23,230,200,0.95)';
+    ctx.lineWidth = Math.max(1.4, 2.2 * u); ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx + s * w * 0.44, hipY + h * 0.14);
+    ctx.bezierCurveTo(cx + s * w * 0.45, hipY + h * 0.28, cx + s * w * 0.38, footY - h * 0.05,
+      cx + s * w * 0.34, footY - h * 0.02);
+    ctx.stroke();
+  }
+  // tapered legs: dynamic stance, one knee bent, gradient cel shading
+  const legCols = king ? ['#fff3da', '#e8b64c', '#8e5a14'] : ['#2747e8', '#122a7a', '#0a1440'];
+  const legs = [
+    { s: -1, hip: -0.13, knee: -0.27, ankle: -0.33, bend: 0.012 },
+    { s: 1, hip: 0.13, knee: 0.30, ankle: 0.38, bend: -0.02 },
+  ];
+  for (const L of legs) {
+    const hx = cx + L.hip * w, kx = cx + L.knee * w, ax = cx + L.ankle * w;
+    const ky = hipY + (footY - hipY) * 0.52, ay = footY - h * 0.055;
+    const lg = ctx.createLinearGradient(hx - w * 0.1, hipY, hx + w * 0.12, footY);
+    lg.addColorStop(0, legCols[0]); lg.addColorStop(0.55, legCols[1]); lg.addColorStop(1, legCols[2]);
+    ctx.fillStyle = lg; ctx.strokeStyle = '#191238'; ctx.lineWidth = Math.max(1.7, 2.6 * u);
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(hx - w * 0.115, hipY - h * 0.03);
+    ctx.bezierCurveTo(hx - w * 0.13, hipY + h * 0.14, kx - w * 0.085, ky - h * 0.06, kx - w * 0.068, ky);
+    ctx.bezierCurveTo(kx - w * 0.06, ky + h * 0.10, ax - w * 0.052, ay - h * 0.05, ax - w * 0.05, ay);
+    ctx.lineTo(ax + w * 0.055, ay);
+    ctx.bezierCurveTo(ax + w * 0.058, ay - h * 0.08, kx + w * 0.072, ky + h * 0.06, kx + w * 0.078, ky);
+    ctx.bezierCurveTo(kx + w * 0.095, ky - h * 0.08, hx + w * 0.125, hipY + h * 0.12, hx + w * 0.115, hipY - h * 0.03);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // soft highlight ribbon down the thigh + knee glow
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = Math.max(1.6, 3 * u); ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(hx - w * 0.035, hipY + h * 0.03);
+    ctx.bezierCurveTo(kx - w * 0.03, ky - h * 0.08, ax - w * 0.015, ay - h * 0.10, ax - w * 0.012, ay - h * 0.02);
+    ctx.stroke();
+    // rounded boot with cuff, toe sweep and sole shine
+    const bg2 = ctx.createLinearGradient(ax, ay - h * 0.05, ax, footY);
+    bg2.addColorStop(0, king ? '#ff2e4d' : '#17e6c8'); bg2.addColorStop(1, king ? '#7a0a38' : '#075e57');
+    ctx.fillStyle = bg2; ctx.strokeStyle = '#191238'; ctx.lineWidth = Math.max(1.7, 2.6 * u);
+    ctx.beginPath();
+    ctx.moveTo(ax - w * 0.052, ay - h * 0.045);
+    ctx.bezierCurveTo(ax - w * 0.058, ay + h * 0.01, ax - w * 0.05, footY - h * 0.012, ax - w * 0.02, footY - h * 0.006);
+    ctx.bezierCurveTo(ax + w * 0.10, footY, ax + w * 0.16, footY - h * 0.008, ax + w * 0.155, footY - h * 0.026);
+    ctx.bezierCurveTo(ax + w * 0.10, footY - h * 0.045, ax + w * 0.055, ay + h * 0.005, ax + w * 0.052, ay - h * 0.045);
+    ctx.bezierCurveTo(ax + w * 0.02, ay - h * 0.062, ax - w * 0.02, ay - h * 0.062, ax - w * 0.052, ay - h * 0.045);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffc21f';
+    ctx.beginPath(); ctx.ellipse(ax, ay - h * 0.048, w * 0.055, h * 0.014, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#191238'; ctx.lineWidth = Math.max(1.2, 1.8 * u); ctx.stroke();
+    star(ctx, ax + w * 0.07, footY - h * 0.028, Math.max(3, 4.6 * u), '#fff7e6');
+  }
+  // sash belt where bust meets legs
+  const beltG = ctx.createLinearGradient(cx - w * 0.3, hipY, cx + w * 0.3, hipY);
+  beltG.addColorStop(0, king ? '#7a0a38' : '#075e57'); beltG.addColorStop(0.5, king ? '#ff2e4d' : '#17e6c8');
+  beltG.addColorStop(1, king ? '#7a0a38' : '#075e57');
+  ctx.fillStyle = beltG; ctx.strokeStyle = '#191238'; ctx.lineWidth = Math.max(1.6, 2.4 * u);
+  ctx.beginPath();
+  ctx.moveTo(cx - w * 0.27, hipY - h * 0.035);
+  ctx.quadraticCurveTo(cx, hipY + h * 0.012, cx + w * 0.27, hipY - h * 0.035);
+  ctx.quadraticCurveTo(cx, hipY + h * 0.045, cx - w * 0.27, hipY - h * 0.005);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.save(); ctx.translate(cx, hipY + h * 0.004); ctx.rotate(Math.PI / 4);
+  ctx.fillStyle = '#ffc21f'; const bs = Math.max(7, w * 0.085);
+  ctx.fillRect(-bs / 2, -bs / 2, bs, bs);
+  ctx.strokeStyle = '#191238'; ctx.lineWidth = 1.6; ctx.strokeRect(-bs / 2, -bs / 2, bs, bs);
+  ctx.restore();
+  // flowing hair ribbons streaming sideways (smooth tapered bezier strands)
+  const hairCols = king ? ['#e9e2ff', '#b45cff'] : ['#2ad8ff', '#0a5ae8'];
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 3; i++) {
+      const y0 = y + h * (0.16 + i * 0.07), sway = h * (0.05 + i * 0.035);
+      const hg2 = ctx.createLinearGradient(cx, y0, cx + s * w * 0.62, y0 + sway);
+      hg2.addColorStop(0, hairCols[0]); hg2.addColorStop(1, hairCols[1]);
+      ctx.fillStyle = hg2; ctx.strokeStyle = '#191238'; ctx.lineWidth = Math.max(1.4, 2 * u);
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx + s * w * 0.16, y0);
+      ctx.bezierCurveTo(cx + s * w * 0.44, y0 - sway * 0.4, cx + s * w * 0.58, y0 + sway * 0.5,
+        cx + s * w * 0.64, y0 + sway);
+      ctx.bezierCurveTo(cx + s * w * 0.48, y0 + sway * 0.72, cx + s * w * 0.30, y0 + h * 0.045,
+        cx + s * w * 0.15, y0 + h * 0.05);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+  }
+  // hero scarf / king cape wave sweeping behind the waist
+  const waveCols = king ? ['#ff2e4d', '#7a0a38'] : ['#ff7a1f', '#f06400'];
+  const wg = ctx.createLinearGradient(cx - w * 0.6, hipY, cx + w * 0.6, hipY);
+  wg.addColorStop(0, waveCols[1]); wg.addColorStop(0.5, waveCols[0]); wg.addColorStop(1, waveCols[1]);
+  ctx.fillStyle = wg; ctx.strokeStyle = '#191238'; ctx.lineWidth = Math.max(1.5, 2.2 * u);
+  ctx.beginPath();
+  ctx.moveTo(cx - w * 0.58, hipY - h * 0.10);
+  ctx.bezierCurveTo(cx - w * 0.30, hipY - h * 0.02, cx + w * 0.28, hipY - h * 0.14, cx + w * 0.58, hipY - h * 0.05);
+  ctx.bezierCurveTo(cx + w * 0.30, hipY + h * 0.015, cx - w * 0.28, hipY + h * 0.03, cx - w * 0.58, hipY - h * 0.10);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+  // cel bust on top: hair, face, jacket, raised card arm
+  drawAnimeBust(ctx, x - w * 0.06, y, w * 1.12, h * 0.60, king, opts);
+}
+export function drawKingFull(ctx, x, y, w, h, opts = {}) { drawFullBody(ctx, x, y, w, h, true, opts); }
+export function drawHeroFull(ctx, x, y, w, h, opts = {}) { drawFullBody(ctx, x, y, w, h, false, opts); }
+
+// The crowned discard pile: a fanned stack of spent cards wearing a big gold
+// crown — the graveyard zone, drawn smooth with soft shadow.
+export function drawCrownPile(ctx, cx, cy, s, count) {
+  ctx.save();
+  const cols = ['#ff5a1f', '#00b7ff', '#b45cff', '#ffb400', '#17e6c8'];
+  for (let i = -2; i <= 2; i++) {
+    ctx.save(); ctx.translate(cx, cy + s * 0.30); ctx.rotate(i * 0.30);
+    const cw = s * 0.52, ch = s * 0.78;
+    const g = ctx.createLinearGradient(0, -ch, 0, 0);
+    g.addColorStop(0, '#fff7e6'); g.addColorStop(0.35, cols[i + 2]); g.addColorStop(1, cols[i + 2]);
+    ctx.shadowColor = 'rgba(20,10,60,0.55)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 3;
+    ctx.fillStyle = g; rr(ctx, -cw / 2, -ch, cw, ch, s * 0.08); ctx.fill();
+    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    ctx.strokeStyle = '#191238'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,247,230,0.95)'; ctx.lineWidth = 1.4;
+    rr(ctx, -cw / 2 + 3, -ch + 3, cw - 6, ch - 6, s * 0.06); ctx.stroke();
+    star(ctx, 0, -ch * 0.55, s * 0.13, '#fff7e6');
+    ctx.restore();
+  }
+  // big tilted crown on top of the pile
+  ctx.save(); ctx.translate(cx, cy - s * 0.34); ctx.rotate(-0.14);
+  const cw = s * 0.96, ch = s * 0.52;
+  const cg = ctx.createLinearGradient(-cw / 2, -ch / 2, cw / 2, ch / 2);
+  cg.addColorStop(0, '#fff06a'); cg.addColorStop(0.55, '#ffc21f'); cg.addColorStop(1, '#f06400');
+  poly(ctx, [[-cw / 2, ch * 0.42], [-cw / 2, -ch * 0.42], [-cw * 0.22, ch * 0.02], [0, -ch * 0.78],
+    [cw * 0.22, ch * 0.02], [cw / 2, -ch * 0.42], [cw / 2, ch * 0.42]], cg, '#191238', 2.4);
+  ctx.fillStyle = '#f06400'; ctx.fillRect(-cw / 2, ch * 0.16, cw, ch * 0.26);
+  ctx.strokeStyle = '#191238'; ctx.lineWidth = 1.8; ctx.strokeRect(-cw / 2, ch * 0.16, cw, ch * 0.26);
+  for (const [gx, gc] of [[-0.32, '#00b7ff'], [0, '#ff2e4d'], [0.32, '#17e6c8']]) {
+    ctx.fillStyle = gc; ctx.beginPath(); ctx.arc(gx * cw, ch * 0.29, s * 0.075, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#191238'; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(gx * cw - s * 0.025, ch * 0.29 - s * 0.025, s * 0.024, 0, 7); ctx.fill();
+  }
+  for (const gx of [-0.5, 0, 0.5]) star(ctx, gx * cw, (gx === 0 ? -ch * 0.88 : -ch * 0.52), s * 0.10, '#fff3a8');
+  ctx.restore();
+  sparkle(ctx, cx - s * 0.62, cy - s * 0.30, s * 0.12, '#ffffff');
+  sparkle(ctx, cx + s * 0.64, cy - s * 0.05, s * 0.10, '#ffd23e');
+  ctx.restore();
+}
+
 export function targetingLine(ctx, x1, y1, x2, y2, color = PAL.crimsonHot) {
   ctx.save();
-  ctx.strokeStyle = '#fff3a8'; ctx.lineWidth = 5; ctx.setLineDash([8, 5]); ctx.lineCap = 'round';
+  ctx.strokeStyle = '#fff3a8'; ctx.lineWidth = 7; ctx.setLineDash([8, 5]); ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(x1, y1);
   ctx.quadraticCurveTo((x1 + x2) / 2, Math.min(y1, y2) - 34, x2, y2); ctx.stroke();
-  ctx.strokeStyle = color; ctx.lineWidth = 2.8;
+  ctx.strokeStyle = color; ctx.lineWidth = 4;
   ctx.beginPath(); ctx.moveTo(x1, y1);
   ctx.quadraticCurveTo((x1 + x2) / 2, Math.min(y1, y2) - 34, x2, y2); ctx.stroke();
   ctx.setLineDash([]);

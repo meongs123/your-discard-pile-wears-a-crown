@@ -38,9 +38,20 @@ hands, or poison it so it wounds him instead.
 - **Hidden Kings, visible rewards**: the next King's face is a glowing sigil whose
   colour shows the reward court; reveal his identity and life for 3 coin, or gamble.
 - **Crown Edicts**: persistent run modifiers, always attributed in the inspector
-  strip ("INSPECT: GRAVE METEOR II · HEAVY" / "YOURS 14 · HIS −13 · HEAVY
-  CROWN") — no hidden maths. Open deck composition, threat count, duel log
-  line and coin toasts stay pinned on the table.
+  strip ("INSPECT GRAVE METEOR II HEAVY 14/−13 · +2 HEAVY CROWN") — no hidden
+  maths. Open deck composition, threat count, coloured duel log and coin
+  toasts stay pinned on the table.
+- **Duel field (v4)**: two facing fields — the King's monster zone on top
+  (your spent spells, returned as familiars), the spell/trap row in the middle
+  is the Inheritance Queue with NEXT/THEN countdown ribbons, your monster zone
+  below (familiars summoned by your casts; a cast-back moves its token to his
+  zone). Crowned graveyard pile, open deck count (7 + 5 hand + 5 queue + 3
+  grave = 20, always), sealed vault, giant LP bars top and bottom, phase pills
+  (DRAW / MAIN / CAST-BACK / END) with turn counter, curved hand fan, chain /
+  resolve stack with an always/sometimes/never response prompt, targeting
+  line, giant damage numbers, and the King's lie in a persistent speech
+  bubble beside his head. Layout principles only — every character, card and
+  emblem is original procedural art.
 - **9 Kings, boss every third**, the last casts two cards a turn. You start at 40
   life; the Kings run 34/38/60/52/56/82/64/74/104 life and his face hits at 90%
   of yours, while mend/ward/gilt healing is a trickle (a third / a quarter / +1).
@@ -55,19 +66,23 @@ hands, or poison it so it wounds him instead.
 
 ## Look
 
-Original anime duelists, cel-shaded with thick outlines and rim light: the
-King is a platinum-maned royal antagonist in a tilted gold crown, a halo fan
-of your discarded cards behind his head; you are the cyan-maned hero with a
-gold circlet and an orange scarf. Behind the duel table sits a saturated
-cyan-to-magenta gradient backdrop with a sunburst and half-strength confetti.
-Cards are glossy original anime trading cards: burst-ray art windows, a bold spell creature plus a
-chibi court familiar (flame imp, wave sprite, vine imp, coin imp), rarity
-stars, holo shine, and the two face numbers in big corner discs. All art is
-procedural canvas from seeded strokes, no image assets. Crimson is danger
-and his face; mint-cyan is health and yours; gold is gilt. The duel table
-owns the whole frame; the hook band and the NEXT/THEN strip are sized for a
-300px thumbnail, and each queue card pins its turn and damage in a label
-above it.
+Original anime duelists, shown FULL-BODY flanking the duel field from the
+moment the game starts: flowing bezier coat tails and scarf, tapered gradient
+legs, rounded boots, cel shading with soft shadow and rim light — smooth
+curves throughout, rendered on a 2x supersampled canvas and downscaled for
+clean anti-aliased edges, no blocky shapes. The King is a platinum-maned
+royal antagonist in a tilted gold crown, a halo fan of your discarded cards
+behind his head; you are the cyan-maned hero with a gold circlet and an
+orange scarf. Behind the field sits a saturated cyan-to-magenta gradient
+backdrop with a sunburst and half-strength confetti. Cards are glossy
+original anime trading cards: burst-ray art windows, a bold spell creature
+plus a chibi court familiar (flame imp, wave sprite, vine imp, coin imp),
+rarity stars, holo shine, and the two face numbers in big corner discs. All
+art is procedural canvas from seeded strokes, no image assets. Crimson is
+danger and his face; mint-cyan is health and yours; gold is gilt. The duel
+field owns the whole frame; the hook band and the NEXT/THEN strip are sized
+for a 300px thumbnail, and each queue card pins its countdown and damage in
+a ribbon on the card.
 
 ## Run it
 
